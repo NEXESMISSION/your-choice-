@@ -25,6 +25,8 @@ export class Host {
   private remoteKey: CryptoKey | null = null;
   private lastCmdTs = 0;
   private lastNext = 0;
+  /** Set by the projector while a line's voice is playing (shown on the remote). */
+  speaking = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private lastSent = 0;
   private lastScreenKey = "";
@@ -87,7 +89,7 @@ export class Host {
         if (k) phones[p.id] = { box: await seal(k, vm) };
         else if (!this.strict) phones[p.id] = vm;
       }
-      const r = { ...e.remoteVM(), players: e.humans().map((p) => ({ id: p.id, name: p.name, hidden: !!this.roster[p.id]?.hidden, active: e.active(p) })) };
+      const r = { ...e.remoteVM(), speaking: this.speaking, players: e.humans().map((p) => ({ id: p.id, name: p.name, hidden: !!this.roster[p.id]?.hidden, active: e.active(p) })) };
       // Mirrors (optional second screens) only need the projector view when the step changes.
       const withScreen = s.key !== this.lastScreenKey || Date.now() - this.lastScreenAt > 3800;
       if (withScreen) { this.lastScreenKey = s.key; this.lastScreenAt = Date.now(); }
@@ -172,10 +174,10 @@ export class Host {
   // ---------------- presenter commands ----------------
   run(cmd: string, arg?: any) {
     const e = this.engine;
-    if (cmd === "next") {
-      if (Date.now() - this.lastNext < 900) return; // a double tap must not skip a whole step
+    if (cmd === "next" || cmd === "back") {
+      if (Date.now() - this.lastNext < 350) return; // a double tap moves one slide, not two
       this.lastNext = Date.now();
-      e.next();
+      if (cmd === "next") e.next(); else e.back();
     } else if (cmd === "replay") e.replay++;
     else if (cmd === "bots") {
       e.addBots(24);

@@ -41,7 +41,7 @@ export const SCRIPT = [
   { id: "findnour", k: "tap", label: "Tap: find Nour", img: "P1", spot: { x0: 0.26, y0: 0.16, x1: 0.48, y1: 0.84 }, pts: 250, music: "party",
     q: "Nour films EVERYTHING for her stories. Find her! Tap her.",
     found: [{ html: "<b>NOUR:</b> “Smile! You're going on my story!”", img: "P1" }] },
-  { id: "cake", k: "poll", short: "skip", label: "Party vote: the cake", music: "party", img: "P3",
+  { id: "cake", k: "poll", short: "skip", label: "Party vote: the cake", music: "party", img: "P3@",
     q: WARM[1].q, opts: WARM[1].opts, w: WARM[1].w, result: (v, i) => B.warmOutBeats(1, i) },
 
   // ------------------------------------------------------------ prologue
@@ -50,7 +50,7 @@ export const SCRIPT = [
     { html: "<b>YASSINE:</b> “You owe me 400 dinars, Sami. Since March!”", img: "N_YASSINE" },
     { html: "<b>SAMI:</b> “I SAID I'll pay you!”", img: "N_SAMISHOUT" },
     { html: "Sami storms out. The door slams.", img: "PR2", sfx: "whoosh" },
-    { html: "You go up to the rooftop for some air.", img: "PR3" },
+    { html: "You go up to the rooftop for some air.", img: "PR3@" },
     { html: "The wind is cold.", img: "N_WIND" },
     { html: "And then —", img: null, music: "silence", hold: 1600 },
     { html: "<b>SUNDAY. 7:40 AM.</b>", img: "PR4", sfx: "boom", music: "dread" },
@@ -190,7 +190,7 @@ export const LAST = {
     { t: "Run for the car.", p: 400, type: "EVIDENCE", crime: "Fleeing justice", reveal: "You ran.",
       out: [{ html: "You run. You make it to the car. Your hands are shaking.", img: "N_RUN" }, { html: "Blue lights at the end of the street. Running away is often used as <b>evidence of guilt</b>.", img: "N_RUN", sfx: "boom" }] },
     { t: "“It was an accident!”", p: 300, type: "LIES", crime: "Lying to the police (again)", reveal: "You called it an accident.",
-      out: [{ html: "“An accident?” The Inspector plays the footage again. The push. The phone. The beads.", who: "inspector", img: "F2" }, { html: "A push at the top of the stairs is not an accident. Leaving him to die makes it worse.", img: "F2" }] },
+      out: [{ html: "“An accident?” The Inspector plays the footage again. The push. The phone. The beads.", who: "inspector", img: "F2@" }, { html: "A push at the top of the stairs is not an accident. Leaving him to die makes it worse.", img: "F2@" }] },
     { t: "“Nour knew too! She saw him alive!”", p: 300, type: "FRAMING", crime: "Accusing your best friend", reveal: "You blamed Nour.",
       out: [{ html: "Nour goes white. The Inspector turns to her. Slowly.", img: "PC2" }, { html: "For once… you might be telling the truth.", img: "PC2", sfx: "stinger" }] },
   ],

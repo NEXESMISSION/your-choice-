@@ -2,6 +2,7 @@
 // Security: the phone has its own key pair. Its private view (points, hot seat, the secret, charge sheet)
 // arrives encrypted for it alone, and its votes are encrypted, so nobody can read them or vote as someone else.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { imgUrl, loadManifest, pickImg, type ImgManifest } from "../images";
 import { connect, qs, randomId, type Transport } from "../net/transport";
 import { CRYPTO, genKeyPair, open, seal, sharedKey, type KeyPair } from "../net/crypto";
 import { COLORS } from "../story/story.js";
@@ -220,6 +221,9 @@ function TapView({ vm, onVote }: { vm: any; onVote: VoteFn }) {
   const pct = vm.dur ? (left / (vm.dur * 1000)) * 100 : 0;
   const tapped = vm.myTap as [number, number] | null;
   const [broken, setBroken] = useState(false);
+  const [pics, setPics] = useState<ImgManifest | null>(null);
+  useEffect(() => { loadManifest().then(setPics); }, []);
+  const src = pics ? imgUrl(pics, pickImg(pics, vm.img), true) : null;
   const onTap = (e: React.PointerEvent<HTMLDivElement>) => {
     if (tapped || left <= 0) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -232,7 +236,7 @@ function TapView({ vm, onVote }: { vm: any; onVote: VoteFn }) {
       <div className="badge tap">🔍 TAP THE CLUE</div>
       <div className="ph-q" dangerouslySetInnerHTML={{ __html: vm.q }} />
       <div className={`tap-img ${tapped ? "done" : ""}`} onPointerDown={onTap}>
-        {!broken ? <img src={`/images/${vm.img}.jpg`} alt="" draggable={false} onError={() => setBroken(true)} /> : <div className="tap-missing">Look at the big screen and tap the same spot here.</div>}
+        {!pics ? <div className="tap-missing">Loading the picture…</div> : src && !broken ? <img src={src} alt="" draggable={false} onError={() => setBroken(true)} /> : <div className="tap-missing">Look at the big screen and tap the same spot here.</div>}
         {tapped && <span className="tap-mark" style={{ left: tapped[0] * 100 + "%", top: tapped[1] * 100 + "%" }} />}
       </div>
       <p className="muted small center">{tapped ? "Locked in! Watch the dots on the big screen…" : left <= 0 ? "Time's up." : `${Math.ceil(left / 1000)}s · ${vm.note || ""}`}</p>

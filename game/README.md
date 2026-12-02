@@ -13,7 +13,8 @@ The **projector** tells the story (scene images, narrator + character voices, mu
 | `/remote?g=CODE&k=KEY` | your phone | Big **Next** button, presenter notes, vote progress, test bots |
 | `/play?g=CODE` | students (QR code on screen) | Join with name + selfie, vote, points, charge sheet |
 
-Projector shortcuts: **→ / Space / Enter / PageDown** = Next (works with clickers) · **R** = replay narration · **F** = full screen.
+Slide by slide, like PowerPoint: every **Next** shows the next line and plays its voice, **Back** goes to the previous line (the remote shows the current line and the next one). Back stops at a vote that's already closed.
+Projector shortcuts: **→ / Space / Enter / PageDown** = Next · **← / PageUp** = Back (clickers work) · **R** = replay the line · **F** = full screen.
 Click the projector once at the start: browsers only allow sound after a click.
 
 ## Run it on this computer
@@ -126,7 +127,7 @@ Check the whole game logic in one second: `node scripts/simulate.mts` (or `… s
   Inspector `en-GB-SoniaNeural`, Yassine `en-US-AndrewNeural`, medical examiner `en-GB-ThomasNeural` (`src/story/voice.js`).
 - **Music & sound effects**: synthesized live in the browser (`src/audio/audio.ts`) — no files, no licences.
 - **Scene images**: put ChatGPT PNGs in `../images/scenes/<ID>.png`, then run `npm run assets`
-  (converts to 1920×1080 JPEG in `public/images` + manifest). A picture that isn't made yet is replaced by the
+  (converts to small WebP files in `public/images/v`, 1920px for the projector and 1280px for phones, with a content hash in the name so browsers cache them for good; the projector downloads them all during the lobby). A picture that isn't made yet is replaced by the
   previous one, so the game always works.
 
 ## Scene images status
@@ -134,7 +135,8 @@ Check the whole game logic in one second: `node scripts/simulate.mts` (or `… s
 - 37 original scenes: done (`../images/scenes/scenes.json`).
 - v3 adds **50 one-per-line shots** (`N_*` IDs): prompts in `../images/scenes/v3-shots.json`
   (27 priority-1 story lines, 23 priority-2 outcome pictures). **All 50 done**, so every story line has its own picture.
-  Source PNGs aren't in git (too big); the game uses the 1920×1080 JPEGs in `public/images`.
+  Source PNGs aren't in git (too big); the game uses the WebP copies in `public/images/v`.
+- Outfit-dependent pictures: the cake (`P3a–d`), the stairs (`PR3a–d`) and the CCTV push (`F2a–d`) have one version per party outfit, picked from the class's vote. `F2d` (gold top) isn't made yet, so it falls back to `F2`.
 - How they're made: a ChatGPT Free chat with R1, R4, R5, R6, R7 uploaded first (Meriem, Nour, Sami, Inspector,
   villa; Yassine described in text), then one prompt per message. A free account gives about 25 images per day.
   Run `npm run assets` after adding PNGs.

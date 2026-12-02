@@ -44,6 +44,8 @@ export class Engine {
   code: string;
   short = false;
   step = 0;
+  /** Which line ("slide") of the current step is on screen. The presenter moves it with Next / Back. */
+  slide = 0;
   steps: Step[] = [];
   replay = 0;
   players: Record<string, Player> = {};
@@ -62,7 +64,7 @@ export class Engine {
   // ---------------- setup ----------------
   resetStory() {
     this.v = { rooftop: false, sami: 0, nour: 0, planted: false, accused: null, honest: 0, outfit: OUTFITS[0] };
-    this.step = 0; this.majority = {}; this.timeline = []; this.results = {};
+    this.step = 0; this.slide = 0; this.majority = {}; this.timeline = []; this.results = {};
     this.leak = null; this.leakIds = []; this.hotId = null; this.duelIds = []; this.vote = null; this.replay = 0;
     for (const p of this.all()) {
       Object.assign(p, { pts: 0, det: 0, comp: 0, cats: blankCats(), speed: 0, choices: [], last: null, guess1: undefined, guess2: undefined, sherlock: false });
@@ -84,8 +86,8 @@ export class Engine {
 
   // ---------------- persistence ----------------
   toJSON() {
-    const { code, short, step, replay, players, v, majority, timeline, results, leak, leakIds, hotId, duelIds, vote } = this;
-    return { version: 3, code, short, step, replay, players, v, majority, timeline, results, leak, leakIds, hotId, duelIds, vote };
+    const { code, short, step, slide, replay, players, v, majority, timeline, results, leak, leakIds, hotId, duelIds, vote } = this;
+    return { version: 3, code, short, step, slide, replay, players, v, majority, timeline, results, leak, leakIds, hotId, duelIds, vote };
   }
   static fromJSON(o: any): Engine {
     const e = new Engine(o.code);
@@ -95,7 +97,8 @@ export class Engine {
     }
     Object.assign(e, o);
     e.buildSteps();
-    if (e.step >= e.steps.length) e.step = 0;
+    if (e.step >= e.steps.length) { e.step = 0; e.slide = 0; }
+    e.slide = Number.isInteger(e.slide) && e.slide >= 0 ? e.slide : 0;
     if (e.vote && e.vote.open) e.vote.openedAt = Date.now() - 1000; // restart the timer gently after a reload
     return e;
   }
@@ -134,11 +137,37 @@ export class Engine {
   // ---------------- navigation ----------------
   cur(): Step { return this.steps[this.step] || this.steps[0]; }
   item(st: Step = this.cur()): any { return st.id ? ITEM[st.id] : null; }
+  /** Lines on screen for the current step. A question is one slide: it reads itself while the vote is open. */
+  slidesHere(): number {
+    const st = this.cur();
+    if (st.k === "ask" || st.k === "lobby") return 1;
+    return Math.max(1, (this.buildScreen().beats || []).length);
+  }
+  /** Next line, or the next step after the last line. While a vote is open, Next closes it (not in the first 3 s: a double tap must not kill a vote). */
   next() {
-    if (this.vote && this.vote.open) { this.resolve(); return; }
+    if (this.vote && this.vote.open) { if (Date.now() - this.vote.openedAt >= 3000) this.resolve(); return; }
+    if (this.slide < this.slidesHere() - 1) { this.slide++; return; }
     if (this.step >= this.steps.length - 1) return;
-    this.step++;
+    this.step++; this.slide = 0;
     this.enter();
+  }
+  /** Can Back move from here? A finished vote can't be undone, so Back stops at a result. */
+  canBack(): boolean {
+    if (this.vote && this.vote.open) return true;
+    if (this.slide > 0) return true;
+    const st = this.cur();
+    if (this.step === 0 || st.k === "show") return false;
+    return this.steps[this.step - 1]?.k !== "ask";
+  }
+  /** Previous line. Backing out of an open vote cancels it (answers so far are dropped; it reopens on Next). */
+  back(): boolean {
+    if (!this.canBack()) return false;
+    if (this.vote && this.vote.open) {
+      this.vote = null; this.hotId = null; this.duelIds = []; this.leakIds = [];
+    } else if (this.slide > 0) { this.slide--; return true; }
+    this.step--;
+    this.slide = Math.max(0, this.slidesHere() - 1);
+    return true;
   }
   enter() {
     const st = this.cur(), it = this.item(st);
@@ -339,6 +368,7 @@ export class Engine {
     }
     this.results[it.id] = res;
     this.step = Math.min(this.step + 1, this.steps.length - 1);
+    this.slide = 0;
     this.enter();
   }
 
@@ -473,9 +503,21 @@ export class Engine {
     return t;
   }
 
+  /** What the projector shows: the step's lines plus which one is on screen (`slide`). `key` changes on every slide (and on replay). */
   screenVM() {
+    const s = this.withOutfit(this.buildScreen());
+    const n = (s.beats || []).length;
+    const slide = s.k === "ask" ? 0 : Math.min(this.slide, Math.max(0, n - 1));
+    return { ...s, slide, slides: s.k === "ask" || s.k === "lobby" ? 1 : Math.max(1, n), key: `${this.step}-${slide}-${this.replay}`, stepKey: `${this.step}` };
+  }
+  /** Pictures marked "ID@" have one version per party outfit (IDa…IDd): show the one the class voted for. */
+  private withOutfit(s: any) {
+    const pick = (id: any) => (typeof id === "string" && id.endsWith("@") ? id.slice(0, -1) + B.outfitKey(this.v) : id);
+    return { ...s, beats: (s.beats || []).map((b: any) => (b.img ? { ...b, img: pick(b.img) } : b)), data: s.data && { ...s.data, img: pick(s.data.img) } };
+  }
+  private buildScreen(): any {
     const st = this.cur(), it = this.item(st);
-    const base: any = { step: this.step, total: this.steps.length, k: st.k, kind: it?.k, id: it?.id, key: `${this.step}-${this.replay}`, code: this.code, short: this.short };
+    const base: any = { step: this.step, total: this.steps.length, k: st.k, kind: it?.k, id: it?.id, code: this.code, short: this.short };
     const top = (n: number, key: "pts" | "det" | "comp") => this.ranked(key).slice(0, n).map((p) => ({ id: p.id, name: p.name, color: p.color, pts: p[key], team: p.team }));
     if (st.k === "lobby") {
       const t = this.teamScores();
@@ -608,6 +650,7 @@ export class Engine {
 
   nextLabel() {
     if (this.vote && this.vote.open) return "Close the vote now";
+    if (this.slide < this.slidesHere() - 1) return "Next ▶";
     const st = this.cur(), nx = this.steps[this.step + 1];
     if (!nx) return "The end";
     if (st.k === "lobby") return "Start the game ▶";
@@ -628,8 +671,14 @@ export class Engine {
     const st = this.cur(), it = this.item(st), v = this.vote;
     const label = st.k === "lobby" ? "Lobby: students join" : `${it.label}${st.k === "ask" ? " · open" : st.k === "show" ? " · result" : ""}`;
     const notes = st.k === "lobby" ? "Students scan the QR code, type a name and take a selfie. Start when everyone is in." : (it.note ? String(it.note).replace(/<[^>]+>/g, "") : defaultNote(st, it));
+    // Presenter view (like PowerPoint): the line on screen now and the one that comes next.
+    const s = this.screenVM(), beats: any[] = s.beats || [];
+    const plain = (b: any) => (b ? String(b.html ?? "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() : "");
+    const line = st.k === "lobby" ? "" : st.k === "ask" ? plain(beats[beats.length - 1]) : plain(beats[s.slide]);
+    const upNext = st.k !== "ask" && s.slide < beats.length - 1 ? plain(beats[s.slide + 1]) : "";
     return {
       step: this.step, total: this.steps.length, k: st.k, label, next: this.nextLabel(), notes,
+      slide: s.slide, slides: s.slides, line, upNext, canBack: this.canBack(),
       humans: this.humans().length, bots: this.all().filter((p) => p.bot).length, short: this.short,
       vote: v && v.open ? { voted: Object.keys(v.votes).length, of: this.eligible().length, remainingMs: Math.max(0, v.dur * 1000 - (Date.now() - v.openedAt)) } : null,
     };
@@ -637,7 +686,7 @@ export class Engine {
 }
 
 function defaultNote(st: Step, it: any): string {
-  if (st.k === "scene") return "Let the narration play (↺ to replay). Press Next when it's done.";
+  if (st.k === "scene") return "Each Next shows the next line and plays its voice. Take your time; ◀ Back goes to the previous line.";
   if (st.k === "ask") {
     if (it.k === "choice") return (choiceDef(it.n)?.note || "The class decides what Meriem does. Bold + fast = more points.").replace(/<[^>]+>/g, "");
     if (it.k === "tap") return "Everyone taps the picture on their phone. Watch the dots appear on the big screen!";

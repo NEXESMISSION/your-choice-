@@ -48,9 +48,9 @@ export const MOOD = { 1: "morning", 2: "tension", 3: "tension", 4: "morning", 5:
 export const rulesBeats = () => [{ html: "Tonight, you are all one person. Meriem.", card: true, img: "K0" }, ...RULES.map((r) => ({ html: r, img: "K0" }))];
 
 export const warmQuestionBeats = (w) => [{ html: WARM[w].q, img: "P1" }];
-export const warmOutBeats = (w, i) => [{ html: WARM[w].out(i), img: w === 0 ? "P2" + OUTFIT_KEY[i] : "P3", cake: w === 1 ? WARM[1].opts[i] : null, sfx: "pop" }];
+export const warmOutBeats = (w, i) => [{ html: WARM[w].out(i), img: w === 0 ? "P2" + OUTFIT_KEY[i] : "P3@", cake: w === 1 ? WARM[1].opts[i] : null, sfx: "pop" }];
 
-const PRO_IMG = ["P1", "PR1", "PR2", "PR3", null, "PR4", "PR5", "PR5"];
+const PRO_IMG = ["P1", "PR1", "PR2", "PR3@", null, "PR4", "PR5", "PR5"];
 const PRO_SFX = [null, null, null, null, "cut", "boom", null, null];
 export const prologueBeats = () => PROLOGUE.map((l, i) => ({ html: l, img: PRO_IMG[i], sfx: PRO_SFX[i], hold: i === 4 ? 1600 : undefined }));
 
@@ -81,7 +81,7 @@ export function leakResultBeats(anyLeak) {
     : [{ html: "Nobody leaked.", img: "LK" }, { html: "Three of you knew something. Three of you stayed silent.", img: "LK" }];
 }
 
-const FOOT_IMG = ["F1", "F1", "F1", "F2", "F2", "F2", "F2", "F3", "F3"];
+const FOOT_IMG = ["F1", "F1", "F1", "F2@", "F2@", "F2@", "F2@", "F3", "F3"];
 export function footageBeats(v) {
   const k = outfitKey(v);
   return [

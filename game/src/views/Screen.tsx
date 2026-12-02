@@ -6,6 +6,7 @@ import { Host, sanitizeColor, sanitizeName, sanitizePhoto } from "../net/host";
 import { audio } from "../audio/audio";
 import { toPlain } from "../story/voice.js";
 import Avatar, { type RosterEntry } from "./Avatar";
+import { imgUrl, loadManifest, pickImg, preloadAll, warm, type ImgManifest } from "../images";
 
 const sleep = (ms: number, isCancelled: () => boolean) => new Promise<void>((r) => { const t0 = Date.now(); const tick = () => (isCancelled() || Date.now() - t0 >= ms ? r() : setTimeout(tick, 50)); tick(); });
 const DEFAULT_IMG: Record<string, string> = { lobby: "K0", board: "K0", detboard: "K0", flip: "K0", awards: "K0", leak: "LK", jury: "V1", end: "K0", sherlock: "M1" };
@@ -23,10 +24,16 @@ export default function Screen() {
   const [roster, setRoster] = useState<Record<string, RosterEntry>>({});
   const [unlocked, setUnlocked] = useState(false);
   const [mode, setMode] = useState("local");
-  const [images, setImages] = useState<Set<string>>(new Set());
+  const [images, setImages] = useState<ImgManifest>({});
+  const [pics, setPics] = useState<[number, number]>([0, 0]);
 
-  // available scene images
-  useEffect(() => { fetch("/images/manifest.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((l) => setImages(new Set(l))).catch(() => {}); }, []);
+  // available scene pictures; the projector downloads all of them in the background during the lobby
+  useEffect(() => {
+    loadManifest().then((m) => {
+      setImages(m);
+      if (playAudio) preloadAll(Object.keys(m).map((id) => imgUrl(m, id)!), (d, t) => setPics([d, t]));
+    });
+  }, []);
 
   // ---------- networking + host engine ----------
   useEffect(() => {
@@ -61,48 +68,63 @@ export default function Screen() {
       if (ev.key === "f" || ev.key === "F") { document.documentElement.requestFullscreen?.(); return; }
       if (!isHost) return;
       if (["ArrowRight", " ", "PageDown", "Enter"].includes(ev.key)) { ev.preventDefault(); (window as any).__nsaCmd?.("next"); }
+      if (["ArrowLeft", "PageUp", "Backspace"].includes(ev.key)) { ev.preventDefault(); (window as any).__nsaCmd?.("back"); }
       if (ev.key === "r" || ev.key === "R") (window as any).__nsaCmd?.("replay");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [isHost]);
 
-  // ---------- beat player ----------
-  const [beatIdx, setBeatIdx] = useState(0);
+  // ---------- slide player ----------
+  // Story lines are slides: the presenter's Next / Back picks the line (vm.slide) and we play that line's voice once.
+  // A question (vote open) is the exception: its 1–2 lines read themselves while the timer runs.
+  const [askIdx, setAskIdx] = useState(0);
   const [flash, setFlash] = useState(0);
   const [glitch, setGlitch] = useState<string | null>(null);
+  const setSpeaking = (on: boolean) => { const h = (window as any).__nsaHost; if (h && h.speaking !== on) { h.speaking = on; h.send(); } };
+
+  // preload the whole step's pictures once, so every Next is instant
+  useEffect(() => {
+    warm([imgUrl(images, pickImg(images, vm?.data?.img)), ...(vm?.beats || []).map((b: any) => imgUrl(images, pickImg(images, b.img)))]);
+  }, [vm?.stepKey, images]);
+
   useEffect(() => {
     if (!vm) return;
-    setBeatIdx(0);
+    setAskIdx(0);
     if (!unlocked || !playAudio) return;
     let cancelled = false;
     const isC = () => cancelled;
-    audio.setMusic(vm.music);
-    (vm.beats || []).forEach((b: any) => { if (b.img && images.has(b.img)) { const i = new Image(); i.src = `/images/${b.img}.jpg`; } });
+    const beats: any[] = vm.beats || [];
+    const play = async (b: any) => {
+      if (b.sfx) audio.sfx(b.sfx);
+      if (b.shock) setFlash((f) => f + 1);
+      if (b.glitch) { const g = b.glitch; setTimeout(() => !cancelled && setGlitch(g), 900); setTimeout(() => !cancelled && setGlitch(null), 1250); }
+      await audio.speak(b.say !== undefined ? b.say : b.html, b.who);
+    };
     (async () => {
-      for (let i = 0; i < (vm.beats || []).length; i++) {
-        if (cancelled) return;
-        const b = vm.beats[i];
-        setBeatIdx(i);
-        if (b.music) audio.setMusic(b.music);
-        if (b.sfx) audio.sfx(b.sfx);
-        if (b.shock) setFlash((f) => f + 1);
-        if (b.glitch) { const g = b.glitch; setTimeout(() => !cancelled && setGlitch(g), 900); setTimeout(() => !cancelled && setGlitch(null), 1250); }
-        const t0 = Date.now();
-        await audio.speak(b.say !== undefined ? b.say : b.html, b.who);
-        if (cancelled) return;
-        const minMs = Math.min(9000, Math.max(1600, toPlain(b.html).length * 42));
-        await sleep(Math.max(b.hold ?? 650, minMs - (Date.now() - t0)), isC);
+      if (vm.k === "ask") {
+        audio.setMusic(vm.music);
+        for (let i = 0; i < beats.length && !cancelled; i++) { setAskIdx(i); await play(beats[i]); if (i < beats.length - 1) await sleep(500, isC); }
+        return;
       }
+      // music = the last cue up to this slide, so Back restores the right mood too
+      let music = vm.music;
+      for (let i = 0; i <= vm.slide && i < beats.length; i++) if (beats[i].music) music = beats[i].music;
+      audio.setMusic(music);
+      const b = beats[vm.slide];
+      if (!b) return;
+      setSpeaking(true);
+      await play(b);
+      if (!cancelled) setSpeaking(false);
     })();
     return () => { cancelled = true; audio.stopSpeech(); };
   }, [vm?.key, unlocked]);
 
-  // non-audio screens still step through beats visually
+  // mirror screens (no audio): a question still steps through its lines
   useEffect(() => {
-    if (!vm || playAudio) return;
-    let i = 0; setBeatIdx(0);
-    const iv = setInterval(() => { i = Math.min(i + 1, (vm.beats || []).length - 1); setBeatIdx(i); }, 4500);
+    if (!vm || playAudio || vm.k !== "ask") return;
+    let i = 0; setAskIdx(0);
+    const iv = setInterval(() => { i = Math.min(i + 1, (vm.beats || []).length - 1); setAskIdx(i); }, 4500);
     return () => clearInterval(iv);
   }, [vm?.key]);
 
@@ -113,12 +135,12 @@ export default function Screen() {
   if (!vm) return <div className="center-msg">Connecting to game {code}…</div>;
 
   const beats = vm.beats || [];
-  const bi = Math.min(beatIdx, beats.length - 1);
+  const bi = Math.max(0, Math.min(vm.k === "ask" ? askIdx : vm.slide ?? 0, beats.length - 1));
   const beat = beats[bi] || null;
   const kind: string = vm.k === "lobby" ? "lobby" : vm.kind;
   let img: string | null | undefined = vm.data?.img ?? DEFAULT_IMG[kind];
-  for (let i = 0; i <= bi; i++) if (beats[i].img !== undefined) img = beats[i].img;
-  if (img && !images.has(img) && images.size) img = lastImg.current;
+  for (let i = 0; i <= bi && i < beats.length; i++) if (beats[i].img !== undefined) img = beats[i].img;
+  if (img && Object.keys(images).length) img = pickImg(images, img) ?? lastImg.current;
   if (img) lastImg.current = img;
   const cctv = !!beat?.cctv;
   const ask = vm.k === "ask", show = vm.k === "show";
@@ -138,7 +160,7 @@ export default function Screen() {
         {letterbox && <><div className="lb top" /><div className="lb bottom" /></>}
         <div key={flash} className={flash ? "redflash" : ""} />
 
-        {vm.k === "lobby" && <Lobby vm={vm} roster={roster} mode={mode} />}
+        {vm.k === "lobby" && <Lobby vm={vm} roster={roster} mode={mode} pics={pics} />}
         {ask && kind === "tap" && <TapPanel vm={vm} />}
         {ask && kind === "leak" && <LeakPanel vm={vm} />}
         {ask && !["tap", "leak"].includes(kind) && <VotePanel vm={vm} roster={roster} />}
@@ -160,7 +182,7 @@ export default function Screen() {
         {isHost && mode === "local" && <div className="mode-badge">LOCAL MODE</div>}
       </Stage>
       {!unlocked && playAudio && (
-        <div className="unlock"><div><div className="tape">NOBODY SAW ANYTHING</div><h2>Click anywhere to start the projector</h2><p>This turns on the music and voices. Press <kbd>F</kbd> for full screen · <kbd>→</kbd> / <kbd>Space</kbd> = Next · <kbd>R</kbd> = replay narration.</p></div></div>
+        <div className="unlock"><div><div className="tape">NOBODY SAW ANYTHING</div><h2>Click anywhere to start the projector</h2><p>This turns on the music and voices. Press <kbd>F</kbd> for full screen · <kbd>→</kbd> / <kbd>Space</kbd> = next line · <kbd>←</kbd> = back · <kbd>R</kbd> = replay the line. Clickers work too.</p></div></div>
       )}
     </div>
   );
@@ -173,15 +195,25 @@ function Stage({ children }: { children: React.ReactNode }) {
   return <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${s})` }}>{children}</div>;
 }
 
-function Bg({ id, images, cctv, dim, still }: { id: string | null; images: Set<string>; cctv?: boolean; dim?: boolean; still?: boolean }) {
-  const [layers, setLayers] = useState<{ id: string | null; n: number }[]>([{ id, n: 0 }]);
-  useEffect(() => { setLayers((l) => (l[l.length - 1].id === id ? l : [...l.slice(-1), { id, n: (l[l.length - 1].n || 0) + 1 }])); }, [id]);
+function Bg({ id, images, cctv, dim, still }: { id: string | null; images: ImgManifest; cctv?: boolean; dim?: boolean; still?: boolean }) {
+  const src = imgUrl(images, id);
+  const [layers, setLayers] = useState<{ id: string | null; src: string | null; n: number }[]>([{ id, src, n: 0 }]);
+  useEffect(() => {
+    let done = false;
+    const swap = () => { if (done) return; done = true; setLayers((l) => (l[l.length - 1].src === src && l[l.length - 1].id === id ? l : [...l.slice(-1), { id, src, n: (l[l.length - 1].n || 0) + 1 }])); };
+    if (!src) { swap(); return; }
+    // keep the current picture on screen until the next one has downloaded (max 2.5 s on a slow network)
+    const im = new Image(); im.src = src;
+    const t = setTimeout(swap, 2500);
+    (im.decode ? im.decode() : Promise.resolve()).then(swap, swap);
+    return () => { done = true; clearTimeout(t); };
+  }, [src, id]);
   const origin = useMemo(() => ["20% 30%", "80% 30%", "50% 50%", "30% 70%", "70% 60%"], []);
   return (
     <div className={`bg ${cctv ? "cctv" : ""} ${dim ? "dim" : ""} ${still ? "flat" : ""}`}>
       {layers.map((l, i) => (
         <div key={l.n} className={`bg-layer ${i < layers.length - 1 ? "out" : "in"} ${still ? "still" : ""}`} style={{ transformOrigin: origin[l.n % origin.length] }}>
-          {l.id && images.has(l.id) ? <img src={`/images/${l.id}.jpg`} alt="" /> : <div className={`bg-fallback ${l.id ? "f-" + l.id.slice(0, 2) : "f-none"}`} />}
+          {l.src ? <img src={l.src} alt="" decoding="async" /> : <div className={`bg-fallback ${l.id ? "f-" + l.id.slice(0, 2) : "f-none"}`} />}
         </div>
       ))}
     </div>
@@ -228,7 +260,7 @@ function Ring({ left, dur, color, size = 190 }: { left: number; dur: number; col
   );
 }
 
-function Lobby({ vm, roster, mode }: { vm: any; roster: Record<string, RosterEntry>; mode: string }) {
+function Lobby({ vm, roster, mode, pics }: { vm: any; roster: Record<string, RosterEntry>; mode: string; pics: [number, number] }) {
   const url = `${PUBLIC_URL}/play?g=${vm.code}`;
   const [qr, setQr] = useState("");
   useEffect(() => { QRCode.toDataURL(url, { margin: 1, width: 640, errorCorrectionLevel: "M" }).then(setQr); }, [url]);
@@ -242,6 +274,7 @@ function Lobby({ vm, roster, mode }: { vm: any; roster: Record<string, RosterEnt
         <h1 className="title">Nobody Saw<br />Anything</h1>
         <div className="qr-box">{qr && <img src={qr} alt="QR" />}</div>
         <div className="join-url">Scan to join · or go to <b>{new URL(PUBLIC_URL).host}/play</b> · code <b className="code">{vm.code}</b></div>
+        {pics[1] > 0 && <div className={`pics-ready ${pics[0] >= pics[1] ? "done" : ""}`}>{pics[0] >= pics[1] ? `🖼 All ${pics[1]} pictures ready` : `🖼 Loading pictures… ${pics[0]} / ${pics[1]}`}</div>}
         {mode === "local" && <div className="local-note">Local mode: phones can join only after the Supabase keys are set.</div>}
         {mode !== "local" && IS_LOCALHOST && <div className="local-note">⚠️ Phones can&apos;t open “localhost”. Present from the deployed (Vercel) link, or set VITE_PUBLIC_URL to this computer&apos;s network address.</div>}
       </div>

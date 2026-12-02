@@ -50,13 +50,32 @@ export default function Remote() {
   return (
     <div className="remote">
       <div className="r-top"><span className="kicker">Presenter · game {code}</span><span className="pill">{mode === "online" ? "🟢 online" : "🟡 local"}</span></div>
-      <div className="r-step">Step {r.step + 1} / {r.total} · {(() => { const n = players.filter((p) => p.active).length; return `${n} student${n === 1 ? "" : "s"} connected`; })()}</div>
+      <div className="r-step">Part {r.step + 1} / {r.total} · {(() => { const n = players.filter((p) => p.active).length; return `${n} student${n === 1 ? "" : "s"} connected`; })()}</div>
       <h2>{r.label}</h2>
-      {r.vote && <div className="r-vote">🗳 {r.vote.voted} / {r.vote.of} voted · {Math.ceil(left / 1000)}s left</div>}
-      <button className="r-next" onClick={() => cmd("next")}>{r.next}</button>
+
+      {/* presenter view, like PowerPoint: the line on screen now, and what comes next */}
+      {r.k !== "lobby" && (
+        <div className={`r-slide ${r.vote ? "voting" : ""}`}>
+          <div className="r-slide-top">
+            <span className="kicker">{r.vote ? "🗳 Vote open" : r.slides > 1 ? `Slide ${r.slide + 1} / ${r.slides}` : "On screen"}</span>
+            {!r.vote && <span className={`r-voice ${r.speaking ? "on" : ""}`}>{r.speaking ? "🔊 voice playing" : "✓ voice done"}</span>}
+          </div>
+          {r.line && <p className="r-line">{r.line}</p>}
+          {r.vote && <div className="r-vote">{r.vote.voted} / {r.vote.of} voted · {Math.ceil(left / 1000)}s left</div>}
+          {r.slides > 1 && <div className="r-dots">{Array.from({ length: r.slides }, (_, i) => <span key={i} className={i < r.slide ? "done" : i === r.slide ? "now" : ""} />)}</div>}
+        </div>
+      )}
+
+      <div className="r-nav">
+        <button className="r-back" disabled={!r.canBack} onClick={() => cmd("back")} aria-label="Back">◀<small>Back</small></button>
+        <button className="r-next" onClick={() => cmd("next")}>{r.next}</button>
+      </div>
+      {r.upNext ? <p className="r-upnext"><span className="kicker">Next line</span> {r.upNext}</p> : !r.vote && r.k !== "lobby" && <p className="r-upnext"><span className="kicker">Next</span> {r.next.replace(/ ▶$/, "")}</p>}
+      {!r.canBack && r.k === "show" && <p className="muted small">◀ Back stops here: a vote that's already closed can't be redone.</p>}
+
       <div className="r-notes"><span className="kicker">Notes</span><p>{r.notes}</p></div>
       <div className="r-row">
-        <button className="btn" onClick={() => cmd("replay")}>↺ Replay narration</button>
+        <button className="btn" onClick={() => cmd("replay")}>↺ Replay this line</button>
       </div>
       <details className="r-more">
         <summary>Class list ({players.length})</summary>
