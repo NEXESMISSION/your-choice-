@@ -133,9 +133,8 @@ Check the whole game logic in one second: `node scripts/simulate.mts` (or `… s
 
 - 37 original scenes: done (`../images/scenes/scenes.json`).
 - v3 adds **50 one-per-line shots** (`N_*` IDs): prompts in `../images/scenes/v3-shots.json`
-  (27 priority-1 story lines, 23 priority-2 outcome pictures; `"done": true` marks the finished ones).
-  **29 done**: every priority-1 story line + `N_SWEEP`, `N_GATHER`. **21 outcome pictures left** (shown only after
-  a specific class choice; until then the previous picture stays on screen).
+  (27 priority-1 story lines, 23 priority-2 outcome pictures). **All 50 done**, so every story line has its own picture.
+  Source PNGs aren't in git (too big); the game uses the 1920×1080 JPEGs in `public/images`.
 - How they're made: a ChatGPT Free chat with R1, R4, R5, R6, R7 uploaded first (Meriem, Nour, Sami, Inspector,
   villa; Yassine described in text), then one prompt per message. A free account gives about 25 images per day.
   Run `npm run assets` after adding PNGs.
