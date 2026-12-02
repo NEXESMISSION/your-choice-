@@ -188,7 +188,7 @@ kbd { font-family: var(--mono); background: #222; border: 1px solid #444; border
 .ph-btn { width: 100%; font: inherit; font-size: 17px; border-radius: 14px; padding: 16px; cursor: pointer; border: 1px solid var(--line); background: #1a1d24; color: var(--text); text-align: left; margin-bottom: 10px; line-height: 1.35; }
 .ph-btn:active { transform: scale(.98); }
 .ph-btn.sel { background: #3a2f12; border-color: var(--amber); }
-.ph-btn.dim { opacity: .38; }
+.ph-btn.dim { opacity: .62; }
 .ph-btn.main { background: var(--amber); color: #16130a; text-align: center; font-weight: 800; border-color: var(--amber); }
 .ph-btn.danger { background: #3a1214; border-color: #e5484d; text-align: center; font-weight: 800; }
 .ph-btn:disabled { cursor: default; }

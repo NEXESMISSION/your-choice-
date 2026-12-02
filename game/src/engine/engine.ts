@@ -26,6 +26,8 @@ export type Step = { k: "lobby" | "scene" | "ask" | "show" | "special"; id?: str
 type Ballot = { opt: number; t: number; x?: number; y?: number };
 type Vote = {
   key: string; kind: string; opts: string[]; dur: number; openedAt: number; open: boolean;
+  /** When a human last answered or changed their answer (the vote waits 5 s after that once everyone is in). */
+  lastChange?: number;
   votes: Record<string, Ballot>; voters: string[] | null; botPlan: Record<string, Ballot>;
 };
 
@@ -226,15 +228,18 @@ export class Engine {
     const v = this.vote;
     if (!v || !v.open || !this.players[pid]) return false;
     if (v.voters && !v.voters.includes(pid)) return false;
-    if (v.votes[pid]) return false;
+    // Players can change their mind until the vote closes: the last answer counts (and its time, for the speed bonus).
     const t = (Date.now() - v.openedAt) / 1000;
+    const prev = v.votes[pid];
     if (v.kind === "tap") {
       if (typeof x !== "number" || typeof y !== "number" || !(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return false;
-      v.votes[pid] = { opt: 0, t, x, y };
+      if (prev && prev.x === x && prev.y === y) return false;
+      v.votes[pid] = { opt: 0, t, x, y }; v.lastChange = Date.now();
       return true;
     }
     if (!Number.isInteger(opt) || opt < 0 || opt >= v.opts.length) return false;
-    v.votes[pid] = { opt, t };
+    if (prev && prev.opt === opt) return false;
+    v.votes[pid] = { opt, t }; v.lastChange = Date.now();
     return true;
   }
   /** Called ~4x per second by the host. Returns true if something changed. */
@@ -246,10 +251,16 @@ export class Engine {
     for (const [id, plan] of Object.entries(v.botPlan)) {
       if (!v.votes[id] && plan.t <= el && this.players[id]) { v.votes[id] = { ...plan }; changed = true; }
     }
-    const elig = this.eligible();
-    const allIn = elig.length > 0 && elig.every((id) => v.votes[id]);
-    if (el >= v.dur + 0.4 || (allIn && el > 1.5)) { this.resolve(); return true; }
+    if (el >= v.dur + 0.4 || (el > 1.5 && this.voteLeftMs() <= 0)) { this.resolve(); return true; }
     return changed;
+  }
+  /** Time left in the open vote. Once everyone has answered, it shrinks to 5 s after the last answer (a last chance to change). */
+  voteLeftMs(): number {
+    const v = this.vote; if (!v || !v.open) return 0;
+    let left = v.dur * 1000 - (Date.now() - v.openedAt);
+    const elig = this.eligible();
+    if (elig.length > 0 && elig.every((id) => v.votes[id])) left = Math.min(left, 5000 - (Date.now() - (v.lastChange ?? v.openedAt)));
+    return Math.max(0, left);
   }
   counts(): number[] {
     const v = this.vote; if (!v) return [];
@@ -427,7 +438,7 @@ export class Engine {
   private votePayload() {
     const v = this.vote;
     if (!v) return { opts: [], counts: [], of: 0, voted: 0, remainingMs: 0, dur: VOTE_SECONDS, open: false };
-    const data: any = { opts: v.opts, counts: this.counts(), of: this.eligible().length, voted: Object.keys(v.votes).length, remainingMs: v.open ? Math.max(0, v.dur * 1000 - (Date.now() - v.openedAt)) : 0, dur: v.dur, open: v.open };
+    const data: any = { opts: v.opts, counts: this.counts(), of: this.eligible().length, voted: Object.keys(v.votes).length, remainingMs: this.voteLeftMs(), dur: v.dur, open: v.open };
     if (v.kind === "tap") data.dots = this.dots();
     if (v.kind === "quiz" && v.open) data.counts = []; // no spoilers while a quiz is open
     return data;
@@ -599,7 +610,7 @@ export class Engine {
     }
     if (st.k === "ask") {
       if (!v?.open) return base;
-      const common = { ...base, k: "vote", key: v.key, kind: it.k, dur: v.dur, remainingMs: Math.max(0, v.dur * 1000 - (Date.now() - v.openedAt)), myVote: v.votes[pid] ? v.votes[pid].opt : null, myTap: v.votes[pid]?.x !== undefined ? [v.votes[pid].x, v.votes[pid].y] : null };
+      const common = { ...base, k: "vote", key: v.key, kind: it.k, dur: v.dur, remainingMs: this.voteLeftMs(), myVote: v.votes[pid] ? v.votes[pid].opt : null, myTap: v.votes[pid]?.x !== undefined ? [v.votes[pid].x, v.votes[pid].y] : null };
       if (it.k === "leak") {
         if (!this.leakIds.includes(pid)) return { ...base, title: "🤫 Three phones just got a secret.", sub: "Not yours. Watch the others' faces.", emoji: "🤫" };
         return { ...common, q: "The secret", opts: this.optsFor(it), badge: "secret", secret: LEAK.msg };
@@ -680,7 +691,7 @@ export class Engine {
       step: this.step, total: this.steps.length, k: st.k, label, next: this.nextLabel(), notes,
       slide: s.slide, slides: s.slides, line, upNext, canBack: this.canBack(),
       humans: this.humans().length, bots: this.all().filter((p) => p.bot).length, short: this.short,
-      vote: v && v.open ? { voted: Object.keys(v.votes).length, of: this.eligible().length, remainingMs: Math.max(0, v.dur * 1000 - (Date.now() - v.openedAt)) } : null,
+      vote: v && v.open ? { voted: Object.keys(v.votes).length, of: this.eligible().length, remainingMs: this.voteLeftMs() } : null,
     };
   }
 }

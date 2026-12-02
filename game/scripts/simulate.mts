@@ -132,3 +132,27 @@ console.log(errs.length ? "ERRORS:\n" + errs.join("\n") : "✅ no errors");
   console.log("outfit pictures:\n  " + rows.join("\n  "));
   console.log(oErr.length ? "OUTFIT ERRORS:\n" + oErr.join("\n") : "✅ outfit pictures follow the vote");
 }
+
+// ---------- changing your mind during a vote ----------
+{
+  const cErr: string[] = [];
+  const g = new Engine("CHG"); Date.now = () => fake;
+  g.join({ id: "u1", name: "U1", color: "#fff" }); g.join({ id: "u2", name: "U2", color: "#fff" });
+  for (let i = 0; i < 400 && !(g.cur().k === "ask" && g.vote?.open && g.vote.kind === "choice"); i++) { if (g.vote?.open) { fake += 40000; g.tick(); } else g.next(); }
+  const v = g.vote!;
+  if (!g.castVote("u1", 0)) cErr.push("first vote refused");
+  fake += 2000;
+  if (g.castVote("u1", 0)) cErr.push("same answer again counted as a change");
+  if (!g.castVote("u1", 1) || v.votes.u1.opt !== 1) cErr.push("change of mind refused");
+  if (g.counts()[0] !== 0 || g.counts()[1] !== 1) cErr.push("counts not updated: " + g.counts());
+  g.castVote("u2", 2); fake += 1000; g.touch("u1"); g.touch("u2"); g.tick();
+  if (!v.open) cErr.push("closed instantly when everyone was in (no time to change)");
+  const left = g.voteLeftMs(); if (left > 5000 || left < 3000) cErr.push("last-chance countdown wrong: " + left);
+  fake += 3000; g.castVote("u2", 1); fake += 3000; g.touch("u1"); g.touch("u2"); g.tick();
+  if (!v.open) cErr.push("a change did not restart the 5 s countdown");
+  fake += 2500; g.touch("u1"); g.touch("u2"); g.tick();
+  if (v.open) cErr.push("did not close 5 s after the last change");
+  if (g.results[v.key]?.counts?.[1] !== 2) cErr.push("final counts wrong: " + JSON.stringify(g.results[v.key]?.counts));
+  Date.now = realNow;
+  console.log(cErr.length ? "VOTE CHANGE ERRORS:\n" + cErr.join("\n") : "✅ players can change their vote");
+}

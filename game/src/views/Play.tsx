@@ -207,11 +207,11 @@ function VoteView({ vm, onVote }: { vm: any; onVote: VoteFn }) {
       {vm.badge === "secret" && <div className="secret">🔒 <b>TOP SECRET.</b> Only you and 2 others can see this.<br /><br />Fares forwarded you Yassine's 1:03 AM message:<br /><span className="msg" dangerouslySetInnerHTML={{ __html: vm.secret }} /></div>}
       {vm.badge !== "secret" && <div className="ph-q" dangerouslySetInnerHTML={{ __html: vm.q }} />}
       {(vm.opts || []).map((o: string, i: number) => (
-        <button key={i} className={`ph-btn ${voted ? (vm.myVote === i ? "sel" : "dim") : ""} ${vm.badge === "secret" ? (i === 0 ? "danger" : "main") : ""}`} disabled={voted || left <= 0} onClick={() => onVote(vm.key, i)}>
+        <button key={i} className={`ph-btn ${voted ? (vm.myVote === i ? "sel" : "dim") : ""} ${vm.badge === "secret" ? (i === 0 ? "danger" : "main") : ""}`} disabled={left <= 0} aria-pressed={vm.myVote === i} onClick={() => vm.myVote !== i && onVote(vm.key, i)}>
           {vm.badge !== "secret" && <b>{"ABCD"[i]}. </b>}<span dangerouslySetInnerHTML={{ __html: o }} />
         </button>
       ))}
-      <p className="muted small center">{voted ? (vm.kind === "quiz" ? "Locked in. Right or wrong? Watch the big screen…" : "Locked in. Watch the big screen…") : left <= 0 ? "Time's up." : `${Math.ceil(left / 1000)}s · ${vm.note || ""}`}</p>
+      <p className="muted small center">{left <= 0 ? (voted ? "Vote closed. Watch the big screen…" : "Time's up.") : voted ? `✓ Answer sent. Changed your mind? Tap another one · ${Math.ceil(left / 1000)}s` : `${Math.ceil(left / 1000)}s · ${vm.note || ""}`}</p>
     </div>
   );
 }
@@ -225,7 +225,7 @@ function TapView({ vm, onVote }: { vm: any; onVote: VoteFn }) {
   useEffect(() => { loadManifest().then(setPics); }, []);
   const src = pics ? imgUrl(pics, pickImg(pics, vm.img), true) : null;
   const onTap = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (tapped || left <= 0) return;
+    if (left <= 0) return; // tap again to move your answer (the last tap counts)
     const r = e.currentTarget.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
     onVote(vm.key, 0, Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000);
@@ -239,7 +239,7 @@ function TapView({ vm, onVote }: { vm: any; onVote: VoteFn }) {
         {!pics ? <div className="tap-missing">Loading the picture…</div> : src && !broken ? <img src={src} alt="" draggable={false} onError={() => setBroken(true)} /> : <div className="tap-missing">Look at the big screen and tap the same spot here.</div>}
         {tapped && <span className="tap-mark" style={{ left: tapped[0] * 100 + "%", top: tapped[1] * 100 + "%" }} />}
       </div>
-      <p className="muted small center">{tapped ? "Locked in! Watch the dots on the big screen…" : left <= 0 ? "Time's up." : `${Math.ceil(left / 1000)}s · ${vm.note || ""}`}</p>
+      <p className="muted small center">{left <= 0 ? (tapped ? "Closed. Watch the dots on the big screen…" : "Time's up.") : tapped ? `✓ Tap sent. Tap somewhere else to change it · ${Math.ceil(left / 1000)}s` : `${Math.ceil(left / 1000)}s · ${vm.note || ""}`}</p>
       {!tapped && <p className="muted small center">Tip: turn your phone sideways for a bigger picture.</p>}
     </div>
   );

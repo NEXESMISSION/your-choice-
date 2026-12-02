@@ -136,7 +136,7 @@ Check the whole game logic in one second: `node scripts/simulate.mts` (or `… s
 - v3 adds **50 one-per-line shots** (`N_*` IDs): prompts in `../images/scenes/v3-shots.json`
   (27 priority-1 story lines, 23 priority-2 outcome pictures). **All 50 done**, so every story line has its own picture.
   Source PNGs aren't in git (too big); the game uses the WebP copies in `public/images/v`.
-- Outfit-dependent pictures: the cake (`P3a–d`), the stairs (`PR3a–d`) and the CCTV push (`F2a–d`) have one version per party outfit, picked from the class's vote. `F2d` (gold top) isn't made yet, so it falls back to `F2`.
+- Outfit-dependent pictures: the cake (`P3a–d`), the stairs (`PR3a–d`) and the CCTV push (`F2a–d`) have one version per party outfit, picked from the class's vote. All 12 versions exist; Meriem is no longer visible in the kitchen fight (`PR1`) or the wind shot (`N_WIND`), so no shared picture shows her in a fixed outfit.
 - How they're made: a ChatGPT Free chat with R1, R4, R5, R6, R7 uploaded first (Meriem, Nour, Sami, Inspector,
   villa; Yassine described in text), then one prompt per message. A free account gives about 25 images per day.
   Run `npm run assets` after adding PNGs.
