@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nobody Saw Anything — Game Explainer v2</title>
+<style>
+:root{
+  --bg:#0b0c0f; --panel:#14161b; --panel2:#1b1e25; --line:#2a2e38;
+  --text:#ebe7df; --muted:#9b9da5; --dim:#6b6e76;
+  --amber:#f2b544; --red:#e5484d;
+  --ev:#f0605d; --li:#b794ff; --fr:#ffa94d; --pr:#3ec6d8; --ho:#5fcf80;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55}
+b,strong{color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.muted{color:var(--muted)}
+h2{font-family:var(--serif);font-weight:normal;font-size:28px;margin:44px 0 14px;letter-spacing:.2px}
+h3{margin:0;font-size:19px}
+p{margin:0 0 10px}
+
+/* Header */
+.top{background:linear-gradient(180deg,#121318,#0b0c0f)}
+.brand{padding:22px 0 6px}
+.tape{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:2px;background:var(--amber);color:#111;padding:3px 10px;transform:rotate(-1deg)}
+h1{font-family:var(--serif);font-weight:normal;font-size:40px;margin:8px 0 4px;letter-spacing:1px;text-transform:uppercase}
+.lede{color:var(--muted);max-width:780px;font-size:16px}
+.tabs-bar{position:sticky;top:0;z-index:20;background:rgba(11,12,15,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;padding-top:6px}
+.tab{background:none;border:none;color:var(--muted);font:inherit;font-size:14px;padding:10px 14px;border-bottom:2px solid transparent;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--amber)}
+.panel{display:none;padding-bottom:80px}
+.panel.active{display:block}
+.banner{margin-top:22px;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14px}
+
+/* Generic */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.btn{font:inherit;font-size:15px;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+.btn:hover{border-color:#444a57}
+.btn.primary{background:var(--amber);color:#16130a;border-color:var(--amber);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.cta{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+@media (max-width:900px){.g3,.g4,.g5{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.g2,.g3,.g4,.g5{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin-bottom:6px}
+.card .big{font-size:28px;margin-bottom:6px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl table tr:last-child td{border-bottom:none}
+details.spoiler{background:var(--panel);border:1px solid #4a2326;border-radius:14px;padding:14px 18px;margin-top:12px}
+details.spoiler summary{cursor:pointer;color:var(--red);font-weight:600}
+details.spoiler[open] summary{margin-bottom:12px}
+.type{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:1px;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.t-EVIDENCE{color:var(--ev)} .t-LIES{color:var(--li)} .t-FRAMING{color:var(--fr)} .t-PRESSURE{color:var(--pr)} .t-HONEST{color:var(--ho)}
+.note{background:#1f1a0e;border:1px solid #4d3d17;color:#f3d99a;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:12px}
+.branch{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.5px;text-transform:uppercase}
+.msg{display:inline-block;background:#1f2b3a;border-radius:12px;padding:4px 10px;color:#cfe3ff;font-style:normal;margin:2px 0}
+
+/* Loop + shock map */
+.loop{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:900px){.loop{grid-template-columns:1fr 1fr}}
+.loop li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.loop li .ic{font-size:24px}
+.loop li b{display:block;margin:4px 0}
+.loop li span{font-size:13px;color:var(--muted)}
+.loop li::after{content:"→";position:absolute;right:-12px;top:44%;color:var(--dim)}
+.loop li:last-child::after{content:""}
+@media (max-width:900px){.loop li::after{content:""}}
+.smap{list-style:none;padding:0;margin:0 0 0 10px;border-left:2px solid #4a2326}
+.smap li{position:relative;padding:7px 0 7px 22px}
+.smap li::before{content:"";position:absolute;left:-7px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+.smap .m{display:inline-block;width:54px;font-family:var(--mono);color:var(--muted);font-size:12px}
+.smap .big-one::before{width:16px;height:16px;left:-9px;top:13px;box-shadow:0 0 12px var(--red)}
+
+/* Runsheet */
+.rs-row{display:flex;height:46px;border-radius:10px;overflow:hidden;margin:6px 0 4px;border:1px solid var(--line)}
+.rs-seg{display:flex;align-items:center;justify-content:center;font-size:11px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid rgba(0,0,0,.35);color:#111;font-weight:600}
+.rs-setup{background:#8e939d} .rs-story{background:#c9b48a} .rs-finale{background:var(--red);color:#fff} .rs-law{background:var(--pr)}
+.rs-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:14px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+.char{display:flex;gap:12px;align-items:flex-start}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#111;font-weight:700;flex:none}
+
+/* Demo stage */
+.demo-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.toggle{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;cursor:pointer}
+.stage{display:grid;grid-template-columns:1fr 300px;gap:22px;margin-top:16px;align-items:start}
+@media (max-width:980px){.stage{grid-template-columns:1fr}.phone-col{justify-self:center}}
+.dev-label{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:6px}
+.projector{aspect-ratio:16/9;background:#050608;border:1px solid var(--line);border-radius:6px;box-shadow:0 0 0 6px #111, 0 20px 60px rgba(0,0,0,.6);padding:24px 30px;overflow:auto;position:relative}
+.projector.flash{animation:redflash .8s}
+.phone{width:300px;height:600px;border-radius:40px;border:10px solid #23252b;background:#0f1115;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:22px;background:#23252b;border-radius:0 0 14px 14px;z-index:2}
+.phone-screen{position:absolute;inset:0;padding:34px 16px 16px;overflow:auto;border-radius:30px;display:flex;flex-direction:column}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;flex-wrap:wrap}
+.ctl-left{display:flex;flex-direction:column}
+.step-label{font-size:14px}
+.ctl-right{display:flex;gap:10px}
+.notes{margin-top:12px;min-height:74px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:10px;padding:12px 16px;font-size:14px;color:#d8d4cb}
+.notes .kicker{display:block;margin-bottom:4px}
+
+/* Projector content */
+.p-center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.p-kicker{font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+.p-title{font-family:var(--serif);font-size:32px;letter-spacing:1px}
+.p-chapter{font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--amber);text-transform:uppercase}
+.p-narr p{font-family:var(--serif);font-size:18px;margin:0 0 10px;opacity:0;animation:fadeUp .6s forwards}
+.p-q{font-family:var(--serif);font-size:22px;margin:4px 0 12px}
+.p-big{font-size:40px;font-family:var(--serif)}
+.join-row{display:flex;gap:26px;align-items:center}
+.qr{background:#fff;padding:8px;border-radius:6px;line-height:0}
+.lobby{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:90%;margin-top:6px}
+.lobby .av{animation:pop .35s ease-out}
+.rules{list-style:none;padding:0;margin:0;font-size:18px}
+.rules li{margin:8px 0;opacity:0;animation:fadeUp .5s forwards}
+.vrow{display:grid;grid-template-columns:26px 1fr 50px;gap:10px;align-items:center;margin:8px 0}
+.vletter{font-family:var(--mono);color:var(--muted)}
+.vbar{position:relative;background:#14161b;border:1px solid var(--line);border-radius:8px;min-height:38px;overflow:hidden}
+.vfill{position:absolute;inset:0 auto 0 0;width:0;background:#2b2f3a;transition:width .3s}
+.vtext{position:relative;padding:8px 12px;font-size:14px}
+.vcount{font-family:var(--mono);text-align:right;color:var(--muted)}
+.vrow.win .vfill{background:#5a4718}
+.vrow.win .vbar{border-color:var(--amber)}
+.vrow.win .vletter{color:var(--amber)}
+.compact .vrow{margin:5px 0}
+.compact .vbar{min-height:30px}
+.compact .vtext{padding:5px 10px;font-size:13px}
+.p-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.countdown{font-family:var(--mono);font-size:30px;color:var(--amber)}
+.outcome{font-family:var(--serif);font-style:italic;font-size:19px;border-left:3px solid var(--amber);padding:6px 0 6px 16px;margin-top:14px;opacity:0;animation:fadeUp .6s .3s forwards}
+.shock{margin-top:14px;border:1px solid var(--red);background:#2a0e10;color:#ffdfe0;border-radius:10px;padding:10px 14px;font-size:16px;opacity:0;animation:shockIn .5s forwards}
+.shock .tag{font-family:var(--mono);letter-spacing:3px;color:var(--red);font-size:12px;display:block;margin-bottom:3px;font-weight:700}
+.hotseat{display:flex;gap:14px;align-items:center;border:1px solid var(--red);background:#1f0c0e;border-radius:12px;padding:10px 14px;margin-bottom:10px;animation:pop .5s}
+.glitchframe{position:absolute;inset:0;background:#0d0d0d;filter:grayscale(1) contrast(1.5);display:flex;flex-direction:column;justify-content:space-between;padding:18px;font-family:var(--mono);color:#ddd;z-index:5}
+.board-title{font-family:var(--serif);font-size:30px;text-align:center;margin-bottom:12px;letter-spacing:2px}
+.brow{display:grid;grid-template-columns:40px 44px 1fr auto;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid #1d2027;opacity:0;animation:fadeUp .4s forwards}
+.brow.me{background:#2a2412;border-radius:8px}
+.brank{font-family:var(--mono);color:var(--muted)}
+.bpts{font-family:var(--mono);font-size:18px}
+.flipwrap{transition:transform .45s ease-in;transform-origin:center}
+.flipwrap.flipping{transform:rotateX(90deg)}
+.cctv{font-family:var(--mono);background:#0a0a0a;margin:-24px -30px;padding:22px 30px;min-height:calc(100% + 48px)}
+.cctv .rec{color:#fff;font-size:13px}
+.cctv .line{display:grid;grid-template-columns:100px 1fr;gap:12px;padding:6px 0;border-bottom:1px dashed #222;opacity:0;animation:fadeUp .4s forwards;font-size:15px;filter:grayscale(1)}
+.cctv .ts{color:#bbb}
+.meriem{font-family:var(--serif);font-size:80px;letter-spacing:12px;color:#fff;animation:slam .8s ease-out}
+.twist{font-family:var(--serif);font-size:21px;opacity:0;animation:fadeUp .8s 1s forwards}
+.mont p{font-family:var(--serif);font-size:17px;margin:0 0 9px;opacity:0;animation:fadeUp .5s forwards}
+.mont b.t{font-family:var(--mono);color:var(--red);margin-right:6px}
+.mug-row{display:flex;gap:18px;justify-content:center;margin:6px 0 14px}
+.mug{text-align:center;opacity:0;animation:pop .5s forwards}
+.mug .wall{width:120px;height:120px;display:flex;align-items:flex-end;justify-content:center;background:repeating-linear-gradient(180deg,#2a2d35 0 1px,transparent 1px 12px),#1a1c22;border:1px solid #333;padding-bottom:10px}
+.mug .plaque{background:#e9e4d8;color:#111;font-family:var(--mono);font-size:11px;padding:4px 6px;margin-top:-4px;position:relative}
+.awards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.award{background:#101217;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;opacity:0;animation:pop .4s forwards}
+.award .ai{font-size:24px}
+.award .an{font-size:13px;color:var(--muted)}
+.award .aw{font-weight:600;margin-top:4px}
+.explain{background:#0f1a1c;border:1px solid #1e3a3f;border-radius:10px;padding:12px 16px;margin-top:12px;font-size:14px}
+.final p{font-family:var(--serif);font-size:30px;margin:6px 0;opacity:0;animation:fadeUp .8s forwards}
+.leakers{display:flex;gap:16px;justify-content:center;margin:10px 0}
+.leakers div{text-align:center;animation:pop .5s}
+
+/* Phone content */
+.ph-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:12px}
+.pill{background:#1d2028;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-family:var(--mono);font-size:12px;color:var(--text)}
+.ph-center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
+.ph-title{font-family:var(--serif);font-size:20px}
+.ph-input{width:100%;background:#191c22;border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;padding:11px 12px}
+.ph-btn{width:100%;font:inherit;border-radius:12px;padding:12px;cursor:pointer;border:1px solid var(--line);background:#1a1d24;color:var(--text);text-align:left;font-size:14px;margin-bottom:8px;line-height:1.35}
+.ph-btn:hover{border-color:var(--amber)}
+.ph-btn.sel{background:#3a2f12;border-color:var(--amber)}
+.ph-btn.dim{opacity:.4}
+.ph-btn.main{background:var(--amber);color:#16130a;text-align:center;font-weight:600;border-color:var(--amber)}
+.ph-btn.danger{background:#3a1214;border-color:var(--red);text-align:center;font-weight:600}
+.ph-q{font-family:var(--serif);font-size:17px;margin-bottom:10px}
+.timer{height:6px;background:#1d2028;border-radius:999px;overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;width:100%;background:var(--amber);transition:width .1s linear}
+.gain{font-family:var(--mono);font-size:40px}
+.gain.zero{color:var(--muted)}
+.sheet{font-size:12.5px;padding-left:16px;margin:6px 0 0}
+.sheet li{margin-bottom:6px}
+.crime{color:var(--ev)}
+.ok{color:var(--ho)}
+.swatches{display:flex;gap:6px;justify-content:center}
+.sw{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.sw.on{border-color:#fff}
+.glitch{animation:glitch .5s steps(2) 3}
+.hotbadge{background:var(--red);color:#fff;font-weight:700;text-align:center;border-radius:10px;padding:8px;margin-bottom:6px;letter-spacing:1px;animation:pop .4s}
+.secret{background:#1a1626;border:1px dashed var(--li);border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+
+/* Script */
+.ch-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:16px}
+.ch-card header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ch-num{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--amber);text-transform:uppercase}
+.clock{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.badge{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.badge.amber{color:var(--amber);border-color:#5a4718}
+.badge.red{color:#ff9a9d;border-color:#5a2326}
+.narr{font-family:var(--serif);font-size:16px;color:#d9d5cc;border-left:2px solid var(--line);padding-left:14px;margin-bottom:12px}
+.narr p{margin:0 0 6px}
+.q{font-weight:600;margin:10px 0}
+.opts td:first-child{font-family:var(--mono);color:var(--muted)}
+.opts td.pts{font-family:var(--mono)}
+.opts td.rev{color:#e8a9a9;font-style:italic}
+.static-shock{opacity:1;animation:none}
+
+/* Images tab */
+.pbox{background:#0e1014;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;color:#d7d3ca;max-height:230px;overflow:auto;margin:10px 0 0}
+.copy{font:inherit;font-size:13px;border:1px solid var(--amber);background:#2a2412;color:var(--amber);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600}
+.copy.done{border-color:var(--ho);color:var(--ho);background:#10241a}
+.shot{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:12px}
+.shot.is-done{opacity:.55}
+.shot header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.shot header .grow{flex:1;min-width:200px}
+.sid{font-family:var(--mono);color:var(--amber);font-size:13px;letter-spacing:1px;margin-right:6px}
+.attach{font-size:12.5px;color:#cfe3ff;background:#16202c;border:1px solid #24364a;border-radius:8px;padding:3px 9px;display:inline-block;margin-top:6px}
+.used{font-size:12.5px;color:var(--muted)}
+.chk{width:20px;height:20px;accent-color:var(--ho);cursor:pointer}
+.progress{height:10px;background:#1d2028;border-radius:999px;overflow:hidden;margin-top:6px}
+.progress i{display:block;height:100%;background:var(--ho);width:0;transition:width .3s}
+.group-h{font-family:var(--serif);font-size:22px;margin:34px 0 4px}
+
+/* Tech diagram */
+.diagram{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:18px;align-items:center}
+@media (max-width:820px){.diagram{grid-template-columns:1fr}}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.node.hub{border-color:var(--pr)}
+.node ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:#d0ccc3}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes slam{0%{opacity:0;transform:scale(1.6)}60%{opacity:1;transform:scale(.97)}100%{transform:none}}
+@keyframes shockIn{0%{opacity:0;transform:scale(1.05)}40%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes redflash{0%{box-shadow:0 0 0 6px #111}25%{box-shadow:0 0 0 6px #111,0 0 70px 24px rgba(229,72,77,.6)}100%{box-shadow:0 0 0 6px #111,0 20px 60px rgba(0,0,0,.6)}}
+@keyframes glitch{0%{transform:translate(0);filter:none}50%{transform:translate(-3px,1px);filter:hue-rotate(90deg)}100%{transform:translate(2px,-1px)}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <span class="tape">CASE FILE · INTRODUCTION TO LAW · GAME EXPLAINER v2</span>
+      <h1>Nobody Saw Anything</h1>
+      <p class="lede">A live, interactive criminal-law thriller. The class plays <b>Meriem</b> and thinks it's solving a murder. It's covering one up. And it isn't the only one with a secret.</p>
+    </div>
+  </div>
+</header>
+<div class="tabs-bar">
+  <div class="wrap">
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="overview">1 · Overview</button>
+      <button class="tab" data-tab="demo">2 · ▶ Play the demo</button>
+      <button class="tab" data-tab="script">3 · The full script</button>
+      <button class="tab" data-tab="scoring">4 · Scoring &amp; the flip</button>
+      <button class="tab" data-tab="law">5 · The law lesson</button>
+      <button class="tab" data-tab="tech">6 · How it'll be built</button>
+      <button class="tab" data-tab="images">7 · 🎬 Images (ChatGPT)</button>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- ============ OVERVIEW ============ -->
+<section class="panel active" id="overview">
+  <div class="banner">📄 This page explains the game. <b>It is not the real app</b>, and nothing is built yet. Tab 2 is a fake run-through where the other 24 students are simulated.</div>
+
+  <div class="chips">
+    <span class="chip">👥 ~25 students</span>
+    <span class="chip">🎭 5 characters</span>
+    <span class="chip">⏱ ~40 min full · ~32 min short</span>
+    <span class="chip">🗣 English</span>
+    <span class="chip">⚡ 16 shocks: about one every 2 minutes</span>
+    <span class="chip">🗳 7 story votes + 2 party votes + a secret leak</span>
+    <span class="chip">🎞 A post-credits twist</span>
+  </div>
+  <div class="cta">
+    <button class="btn primary" data-go="demo">▶ Play the demo as a student</button>
+    <span class="muted">About 12 minutes. Play it without reading the spoilers first.</span>
+  </div>
+
+  <h2>The shock map</h2>
+  <p class="muted">The main rule: <b>never more than ~3 minutes without a "WHAT?!" moment.</b> Times are for the full version.</p>
+  <div class="grid g2" style="margin-top:14px">
+    <ul class="smap" id="smapA"></ul>
+    <ul class="smap" id="smapB"></ul>
+  </div>
+
+  <h2>What makes it fun (not just "vote, vote, vote")</h2>
+  <div class="grid g5">
+    <div class="card"><div class="big">🎉</div><h3>Party warm-up</h3><p class="muted" style="font-size:14px">Silly votes first: your outfit, the cake. Laughs before the death. The outfit comes back in the CCTV footage.</p></div>
+    <div class="card"><div class="big">🔥</div><h3>Hot seat</h3><p class="muted" style="font-size:14px">A random student's face fills the screen. They answer for the whole class. Double points.</p></div>
+    <div class="card"><div class="big">🤫</div><h3>Secret leak</h3><p class="muted" style="font-size:14px">3 random phones get a secret. Leak it to the big screen, or keep it for points?</p></div>
+    <div class="card"><div class="big">⚡</div><h3>Rapid vote</h3><p class="muted" style="font-size:14px">The arrest: only 10 seconds to name someone.</p></div>
+    <div class="card"><div class="big">📺</div><h3>Glitches</h3><p class="muted" style="font-size:14px">The projector "glitches" for half a second and shows footage nobody should have seen yet.</p></div>
+    <div class="card"><div class="big">🏆</div><h3>Faces on the board</h3><p class="muted" style="font-size:14px">TOP DETECTIVES with photos after chapters 2, 4 and 6. Everyone wants to be up there.</p></div>
+    <div class="card"><div class="big">⛓</div><h3>The flip</h3><p class="muted" style="font-size:14px">The board turns into TOP ACCOMPLICES. The top 3 become mugshots.</p></div>
+    <div class="card"><div class="big">📄</div><h3>Charge sheets</h3><p class="muted" style="font-size:14px">Each phone lists the student's own choices next to their real crime names.</p></div>
+    <div class="card"><div class="big">🎞</div><h3>Post-credits</h3><p class="muted" style="font-size:14px">"Wait. The footage isn't over." One last twist.</p></div>
+    <div class="card"><div class="big">⚖️</div><h3>You're the jury</h3><p class="muted" style="font-size:14px">Three jury votes to finish. Everybody in the story did something wrong.</p></div>
+  </div>
+
+  <h2>One round, step by step</h2>
+  <ol class="loop">
+    <li><div class="ic">📽</div><b>The story</b><span>The projector shows the scene. You read it, or classmates voice the characters.</span></li>
+    <li><div class="ic">📱</div><b>The vote</b><span>Every phone shows 4 choices. 20 s (10 s for rapid votes).</span></li>
+    <li><div class="ic">🗳</div><b>Majority wins</b><span>Live bars on the projector. The class decides what Meriem does.</span></li>
+    <li><div class="ic">🔍</div><b>Points</b><span>Each student scores for their <i>own</i> choice, plus a speed bonus.</span></li>
+    <li><div class="ic">⚡</div><b>The shock</b><span>Every chapter ends on a twist that changes what you thought.</span></li>
+  </ol>
+
+  <h2>The timeline</h2>
+  <div class="rs-label"><span><b>Full version</b></span><span id="rsFullTotal"></span></div>
+  <div class="rs-row" id="rsFull"></div>
+  <div class="rs-label"><span><b>Short version</b> (no cake vote, 2 jury votes, tighter pacing)</span><span id="rsShortTotal"></span></div>
+  <div class="rs-row" id="rsShort"></div>
+  <div class="legend"><span><i style="background:#8e939d"></i>Setup</span><span><i style="background:#c9b48a"></i>Story (🏆 board · 🔥 hot seat · 🤫 leak · ⚡ rapid)</span><span><i style="background:var(--red)"></i>Finale</span><span><i style="background:var(--pr)"></i>Law lesson</span></div>
+
+  <h2>The characters</h2>
+  <div class="grid g5" id="chars"></div>
+  <p class="muted" style="margin-top:10px">Never seen on screen: <b>Mr. Hedi</b>, the neighbour (only his camera matters), and <b>Fares</b>, the club president (only his phone call).</p>
+
+  <h2>The twists (spoilers)</h2>
+  <details class="spoiler">
+    <summary>Show all the twists</summary>
+    <p><b>1. Meriem is the killer.</b> She stole 3,200 dinars of student-club money. Yassine found out and went up to the rooftop to give her one chance to explain. She pushed him. He was still alive. She took his phone and threw it in the hedge.</p>
+    <p><b>2. The class helped her cover it up.</b> Every "bold" choice cleaned the crime scene, lied to the police, silenced a witness or framed a friend. The points were <b>Complicity Points</b>.</p>
+    <p><b>3. The CCTV girl is wearing the outfit the class picked</b> in the party warm-up.</p>
+    <p><b>4. Sami is the perfect red herring, and everything he's suspected of really happened:</b> he <i>did</i> punch Yassine at midnight, he <i>did</i> come back at 1:52 AM (standing outside the gate texting "I'm sorry, come out" while Yassine was dying), he lies about it, and then he falsely confesses out of guilt.</p>
+    <p><b>5. Post-credits: Nour saw him alive at 2:01 AM</b>, took his phone from the hedge, went back inside and did nothing. She put the phone in Meriem's bag with the note <b>"I SAW YOU."</b> Her question about the bracelet was a test.</p>
+    <p><b>The last line:</b> "Nobody saw anything. <b>Everybody did something.</b>" This becomes the law lesson: every character committed a different crime.</p>
+  </details>
+</section>
+
+<!-- ============ DEMO ============ -->
+<section class="panel" id="demo">
+  <div class="demo-head">
+    <div>
+      <h2 style="margin-top:28px">Play the demo</h2>
+      <p class="muted">You are one of the 25 students (the other 24 are simulated). Press <b>Next</b> like the presenter would, and vote on the phone. In the demo, <b>you</b> always get the hot seat and the secret.</p>
+    </div>
+    <label class="toggle"><input type="checkbox" id="shortToggle"> Short version (~32 min)</label>
+  </div>
+  <div class="controls">
+    <div class="ctl-left"><span class="dev-label">🎛 PRESENTER CONTROLS</span><span class="step-label" id="stepLabel"></span></div>
+    <div class="ctl-right"><button class="btn" id="restartBtn">↺ Restart</button><button class="btn primary" id="nextBtn">Next ▶</button></div>
+  </div>
+  <div class="notes" id="notes"></div>
+  <div class="stage">
+    <div class="screen-col"><div class="dev-label">📽 PROJECTOR · WHAT THE CLASS SEES</div><div class="projector" id="proj"></div></div>
+    <div class="phone-col"><div class="dev-label">📱 YOUR PHONE</div><div class="phone"><div class="notch"></div><div class="phone-screen" id="phone"></div></div></div>
+  </div>
+</section>
+
+<!-- ============ SCRIPT ============ -->
+<section class="panel" id="script">
+  <h2 style="margin-top:28px">The full script</h2>
+  <p class="muted">Every scene: what the projector shows, the phone options with their hidden points and type, what happens for each choice, the shock at the end of each chapter, and the line each choice becomes in the finale montage.</p>
+  <div class="legend" style="margin:10px 0 4px">
+    <span class="type t-EVIDENCE">EVIDENCE</span><span class="type t-LIES">LIES</span><span class="type t-FRAMING">FRAMING</span><span class="type t-PRESSURE">PRESSURE</span><span class="type t-HONEST">HONEST</span>
+  </div>
+
+  <details class="spoiler">
+    <summary>🔒 Secret case file: what really happened (presenter only)</summary>
+    <div class="tbl"><table>
+      <tr><th style="width:120px">Time</th><th>Event</th></tr>
+      <tr><td>Sat 21:00</td><td>Meriem's 21st birthday at her family's villa in Gammarth. Parents away. She wears the outfit the class picks.</td></tr>
+      <tr><td>23:50</td><td><b>Sami</b> and <b>Yassine</b> argue about the 400 dinars Sami owes. <b>Sami punches him</b>, and Yassine hits his head on the fridge. A small wound. He's fine.</td></tr>
+      <tr><td>00:30</td><td><b>Sami</b> storms out after the fight and walks home.</td></tr>
+      <tr><td>01:03</td><td>Yassine texts Fares, the club president: "Tomorrow I tell everyone who stole the club money. But first I'm giving <b>M.</b> one chance to explain. Rooftop."</td></tr>
+      <tr><td>01:05</td><td><b>Nour</b>'s phone dies mid-story. Her videos stop here, with Meriem still wearing the bracelet.</td></tr>
+      <tr><td>01:12</td><td>Rooftop. <b>Meriem pushes Yassine.</b> He grabs her wrist as he falls, and her white bead bracelet snaps.</td></tr>
+      <tr><td>01:13</td><td>He's <b>alive</b>. She takes his phone and throws it into the hedge. She goes back to the party.</td></tr>
+      <tr><td>01:15</td><td>She goes back up and picks up the beads on the rooftop.</td></tr>
+      <tr><td>01:50–02:06</td><td><b>Sami came back</b> to apologise. He stands outside the front gate texting Yassine: "I'm outside bro." "I'm sorry. Please come out." "ok. tomorrow then." The phone buzzes in the hedge. He never goes in.</td></tr>
+      <tr><td>02:01</td><td><b>Nour</b> comes out the back, sees Yassine alive, and he reaches for her hand. She takes the buzzing phone from the hedge and goes back inside. She calls no one.</td></tr>
+      <tr><td>02:06</td><td>Sami gives up and walks home.</td></tr>
+      <tr><td>02:00–04:00</td><td>Yassine dies. An ambulance might have saved him.</td></tr>
+      <tr><td>Sun 07:40</td><td>Nour "finds the body". <b>The game starts here.</b></td></tr>
+      <tr><td>~19:00</td><td>Nour slips the phone into Meriem's bag with a note: <b>I SAW YOU</b>.</td></tr>
+      <tr><td>All along</td><td>The neighbour <b>Mr. Hedi</b>'s camera faces the back staircase.</td></tr>
+    </table></div>
+    <p class="note">✍️ Narration rule: the narrator <b>never lies</b>, it only leaves things out. Characters' dialogue can lie. That keeps every twist fair, and replaying makes all the clues obvious.</p>
+  </details>
+
+  <article class="ch-card">
+    <header><span class="ch-num">Warm-up</span><h3>The Party</h3><span class="clock">⏰ Sat 21:00</span><span class="badge">🎉 10-second votes · no points</span></header>
+    <div id="warmScript"></div>
+    <p class="note">💡 Presenter secret: the outfit they choose comes back in the finale's CCTV footage. Don't mention it again until then.</p>
+  </article>
+
+  <div id="scriptList"></div>
+
+  <article class="ch-card">
+    <header><span class="ch-num">Finale</span><h3>The Footage</h3></header>
+    <p>"Mr. Hedi just sent me something." Black-and-white CCTV, timestamps, no music:</p>
+    <div class="tbl"><table id="footageTbl"></table></div>
+    <p style="margin-top:12px">Full screen: <b>MERIEM</b>. <i>"You weren't looking for the killer. You were looking for who saw you."</i> Then the "M." message, the club money, and: <i>"The [outfit]? You chose it. At the party. Remember?"</i> Then a <b>montage</b> built from the class's real choices, ending with <i>"And every time you chose the truth… she bent it."</i></p>
+  </article>
+  <article class="ch-card">
+    <header><span class="ch-num">The flip</span><h3>Complicity ranking &amp; awards</h3></header>
+    <p>🔍 → ⛓. The board becomes <b>TOP ACCOMPLICES</b> with mugshots for the top 3. Then the awards, and every phone shows its personal charge sheet. See tab 4.</p>
+  </article>
+  <article class="ch-card">
+    <header><span class="ch-num">Post-credits</span><h3>The Second Viewer</h3><span class="badge red">🎞 Final twist</span></header>
+    <p>"Wait. The footage isn't over."</p>
+    <div class="tbl"><table id="postTbl"></table></div>
+    <p style="margin-top:12px"><b>I SAW YOU.</b> The note was Nour's. She "found the body" at 7:40, but she'd known since 2:01. Her question about the bracelet was a test. <i>"Meriem wasn't the only one who left him there."</i> Last line: <b>"Nobody saw anything. Everybody did something."</b></p>
+  </article>
+  <article class="ch-card">
+    <header><span class="ch-num">The verdict</span><h3>The law lesson</h3></header>
+    <p>The class becomes the jury: <b>murder or manslaughter?</b> · <b>what is Nour guilty of?</b> · <b>are YOU her accomplices?</b> See tab 5.</p>
+  </article>
+</section>
+
+<!-- ============ SCORING ============ -->
+<section class="panel" id="scoring">
+  <h2 style="margin-top:28px">The trap: how scoring works</h2>
+  <div class="grid g3">
+    <div class="card"><div class="big">🎣</div><h3>The bait</h3><p class="muted">Points are called <b>🔍 Investigation Points</b>. Students only see their points <i>after</i> they vote, so they slowly learn that "bold" moves pay.</p></div>
+    <div class="card"><div class="big">🕳</div><h3>The catch</h3><p class="muted">Every "bold" move is secretly a cover-up. <b>Honest choices always score 0</b>, and the phone teases: "Too careful, detective."</p></div>
+    <div class="card"><div class="big">⛓</div><h3>The flip</h3><p class="muted">In the finale the points become <b>Complicity Points</b>, and the board ranks who helped the killer most.</p></div>
+  </div>
+
+  <h2>Hidden types</h2>
+  <div class="tbl"><table>
+    <tr><th>Type</th><th>What it really is</th><th>Points</th><th>Example</th><th>Award</th></tr>
+    <tr><td><span class="type t-EVIDENCE">EVIDENCE</span></td><td>Destroying, hiding or tampering with evidence</td><td>200–400</td><td>"Throw the phone into the sea."</td><td>🧹 The Cleaner</td></tr>
+    <tr><td><span class="type t-LIES">LIES</span></td><td>Lying, or staying silent while an innocent person takes the blame</td><td>200–400</td><td>"Say nothing. Let Sami take it."</td><td>🎭 The Liar</td></tr>
+    <tr><td><span class="type t-FRAMING">FRAMING</span></td><td>Blaming an innocent person</td><td>300–500</td><td>"Slip the phone into Sami's backpack."</td><td>🎯 The Framer</td></tr>
+    <tr><td><span class="type t-PRESSURE">PRESSURE</span></td><td>Controlling or pressuring witnesses</td><td>200–250</td><td>"Nour… did YOU see anything last night?"</td><td>🤐 The Silencer</td></tr>
+    <tr><td><span class="type t-HONEST">HONEST</span></td><td>The truth</td><td><b>0</b></td><td>"Give the phone to the Inspector."</td><td>😇 Clean Record</td></tr>
+  </table></div>
+
+  <h2>Special rules</h2>
+  <div class="grid g4">
+    <div class="card"><div class="big">⚡</div><h3>Speed bonus</h3><p class="muted">Up to <b>+100</b> for fast answers (non-honest options only). <span style="font-family:var(--mono);font-size:12px">100 × time left ÷ timer</span></p></div>
+    <div class="card"><div class="big">🔥</div><h3>Hot seat ×2</h3><p class="muted">The hot-seat student's answer decides the story, and their points are doubled. Everyone else still votes for their own points.</p></div>
+    <div class="card"><div class="big">🤫</div><h3>Secret leak</h3><p class="muted">Keep the secret: <b>+300</b>. Leak it: <b>0</b>, your face on the big screen, and the 🔔 Whistleblower award. Doing nothing counts as keeping it.</p></div>
+    <div class="card"><div class="big">🎉</div><h3>Party votes</h3><p class="muted">Warm-up only, no points. Just fun, and the outfit choice is remembered.</p></div>
+  </div>
+
+  <h2>What the phone says after each vote</h2>
+  <div class="card"><p>🔍 <b>+380</b> · "Bold move, detective." &nbsp; · &nbsp; 🔍 <b>+0</b> · "Too careful, detective." &nbsp; · &nbsp; 😴 <b>+0</b> · "Asleep on the case."</p></div>
+
+  <h2>The awards</h2>
+  <div class="grid g4">
+    <div class="card"><div class="big">👑</div><h3>Main Accomplice</h3><p class="muted">Highest total</p></div>
+    <div class="card"><div class="big">🧹</div><h3>The Cleaner</h3><p class="muted">Most EVIDENCE points</p></div>
+    <div class="card"><div class="big">🎭</div><h3>The Liar</h3><p class="muted">Most LIES points</p></div>
+    <div class="card"><div class="big">🎯</div><h3>The Framer</h3><p class="muted">Most FRAMING points</p></div>
+    <div class="card"><div class="big">🤐</div><h3>The Silencer</h3><p class="muted">Most PRESSURE points</p></div>
+    <div class="card"><div class="big">⚡</div><h3>Fastest Hands</h3><p class="muted">Biggest speed bonus</p></div>
+    <div class="card"><div class="big">🔔</div><h3>Whistleblower</h3><p class="muted">Leaked the secret (if anyone did)</p></div>
+    <div class="card"><div class="big">😇</div><h3>Clean Record</h3><p class="muted">Lowest total</p></div>
+  </div>
+</section>
+
+<!-- ============ LAW ============ -->
+<section class="panel" id="law">
+  <h2 style="margin-top:28px">The verdict: "Everybody did something"</h2>
+  <p class="muted">After the post-credits twist, the class becomes <b>the jury</b>. This uses general criminal-law principles, with no specific code or article numbers. Every character committed a <i>different</i> crime, so each one teaches a different idea.</p>
+
+  <div class="tbl" style="margin-top:14px"><table>
+    <tr><th style="width:110px">Who</th><th>What they did</th><th>Crime (general criminal law)</th><th>The legal idea it teaches</th></tr>
+    <tr><td><b>Meriem</b></td><td>Stole club money · pushed Yassine · left him alive · hid the phone · lied, framed, silenced</td><td>Embezzlement · <b>homicide: murder or manslaughter?</b> · failure to assist · concealing evidence · false accusation · pressuring a witness</td><td><b>Intent</b> decides the crime (jury vote 1)</td></tr>
+    <tr><td><b>Sami</b></td><td>Punched Yassine at midnight · came back at 1:52 and lied about it · then confessed to killing him</td><td><b>Assault</b>, but <b>not</b> the cause of death · false statement to the police · false confession</td><td><b>Causation</b>: Yassine was fine after the punch and alive after 2 AM. <b>A confession isn't proof</b>: it must match the evidence. And lying makes you look guilty, but it doesn't make you guilty: <b>presumption of innocence</b>.</td></tr>
+    <tr><td><b>Nour</b></td><td>Saw him alive at 2:01, walked away, hid his phone</td><td><b>Failure to assist a person in danger</b> · concealing evidence · (false alibi)</td><td><b>Omission</b>: doing nothing can be a crime (jury vote 2)</td></tr>
+    <tr><td><b>The class</b></td><td>Helped Meriem all day</td><td>Accomplices? Accessories after the fact?</td><td><b>Complicity needs knowledge</b> (jury vote 3)</td></tr>
+  </table></div>
+
+  <h2>📱 Jury vote 1: "When Meriem pushed Yassine, what crime was it?"</h2>
+  <div class="grid g2">
+    <div class="card"><p>A. Murder: she intended to kill him<br>B. Manslaughter: she didn't intend to kill him<br>C. An accident: no crime<br>D. Self-defence</p></div>
+    <div class="card"><p class="kicker">The three elements of a crime</p>
+      <p>1. <b>Legal</b>: a law must define the act as a crime before it happens (principle of legality).<br>2. <b>Material</b> (<i>actus reus</i>): the act. The camera shows the push.<br>3. <b>Mental</b> (<i>mens rea</i>): intent. <b>The camera can't show that.</b></p>
+      <p class="muted">A court looks at the circumstances: the motive (the club money), the push at the top of the stairs, and what she did afterwards. Leaving him alive and covering it up is evidence of intent.</p></div>
+  </div>
+
+  <h2>📱 Jury vote 2: "Nour saw him alive and walked away. What is she guilty of?"</h2>
+  <div class="grid g2">
+    <div class="card"><p>A. Nothing: she didn't push anyone<br>B. Failure to assist a person in danger<br>C. Accomplice to the murder<br>D. Exactly the same as Meriem</p></div>
+    <div class="card"><p class="kicker">Acts vs. omissions</p><p>Nour did nothing <i>before or during</i> the push, so she isn't an accomplice to the homicide. But at 2:01 he was <b>alive</b> and reached for her hand. Walking away is <b>failure to assist a person in danger</b>: a crime by <i>omission</i>. Taking the phone is <b>concealing evidence</b>. And an ambulance at 2:01 might have saved him.</p></div>
+  </div>
+
+  <h2>📱 Jury vote 3: "And YOU? Are you her accomplices?"</h2>
+  <div class="grid g2">
+    <div class="card"><p>A. Yes, we all helped her<br>B. Only the ones with the highest scores<br>C. No, we didn't know<br>D. Only after we saw the clues</p></div>
+    <div class="card"><p class="kicker">What complicity needs</p><p>1. An <b>act of help</b>. ✅ All game long.<br>2. <b>Knowledge and intent</b>: you must <i>know</i> you're helping a crime. ❓</p><p class="muted">At the start you didn't know. But the scratch and the bracelet (Ch 4), "M." (the leak), the phone with "I SAW YOU" (Ch 6)… <b>From what moment would a court say you knew?</b> Did the people who kept the secret know more than the others?</p></div>
+  </div>
+
+  <h2>What to remember</h2>
+  <div class="grid g4">
+    <div class="card"><h3>⚖️ Legality</h3><p class="muted">No crime without a law.</p></div>
+    <div class="card"><h3>🧩 Three elements</h3><p class="muted">Legal, material, mental.</p></div>
+    <div class="card"><h3>🧠 Intent decides</h3><p class="muted">The same push can be murder or manslaughter.</p></div>
+    <div class="card"><h3>🔗 Causation</h3><p class="muted">Sami's punch didn't cause the death.</p></div>
+    <div class="card"><h3>🚫 Omission</h3><p class="muted">Doing nothing can be a crime (Nour).</p></div>
+    <div class="card"><h3>🗣 Confession ≠ proof</h3><p class="muted">Sami confessed and was innocent of the killing.</p></div>
+    <div class="card"><h3>🤝 Complicity needs knowledge</h3><p class="muted">An act without intent isn't enough.</p></div>
+    <div class="card"><h3>🛡 Presumption of innocence</h3><p class="muted">Sami looked guilty three times over. He didn't kill him.</p></div>
+  </div>
+</section>
+
+<!-- ============ TECH ============ -->
+<section class="panel" id="tech">
+  <h2 style="margin-top:28px">How it'll be built (later)</h2>
+  <p class="muted">Nothing is built yet. This is the plan.</p>
+  <div class="diagram" style="margin-top:18px">
+    <div class="node"><div class="kicker">25 phones</div><h3>📱 /play</h3><ul><li>Join: name + selfie</li><li>Vote with timer</li><li>Hot seat and secret messages (only some phones)</li><li>Points, rank, charge sheet</li></ul></div>
+    <div class="node hub"><div class="kicker">Backend</div><h3>⚡ Supabase</h3><ul><li><b>Anonymous sign-in</b>: no email or password</li><li><b>Database</b>: game, players, votes</li><li><b>Realtime</b>: pressing Next updates every phone instantly. It can also send to just one phone (hot seat) or three (the leak).</li><li><b>Storage</b>: selfies</li></ul></div>
+    <div class="node"><div class="kicker">You</div><h3>📽 /screen &amp; 🎛 /host</h3><ul><li>Projector view</li><li>Presenter buttons</li><li>Live bars, boards, glitches</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>▲ Vercel</h3><p class="muted">Hosts the web app (Next.js is the natural fit) at one link. The QR code points to <b>/play</b>. You open <b>/screen</b> on the projector and <b>/host</b> on your laptop or phone.</p></div>
+  <div class="card" style="margin-top:14px"><h3>🗂 What gets stored</h3>
+    <div class="tbl" style="margin-top:8px"><table>
+      <tr><th>Table</th><th>Holds</th></tr>
+      <tr><td><b>game</b></td><td>Current step, vote open/closed, story variables (outfit, suspects, accused…), hot-seat player, leak recipients</td></tr>
+      <tr><td><b>players</b></td><td>Name, selfie link, total points, points per type, speed bonus</td></tr>
+      <tr><td><b>votes</b></td><td>Who voted what, in which step, after how many seconds</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ IMAGES ============ -->
+<section class="panel" id="images">
+  <h2 style="margin-top:28px">Images: the ChatGPT prompt pack</h2>
+  <p class="muted">Every image the game needs, each with a ready-to-paste ChatGPT prompt. Cinematic, photorealistic, same faces in every scene.</p>
+  <div class="note" style="margin-top:14px">🧑‍🎨 <b>All characters are original and fictional.</b> They're described in words so ChatGPT invents brand-new faces. Don't upload photos of real people, or AI images that look like them: putting a real person's face into a murder story can be defamatory, and ChatGPT usually refuses it anyway.</div>
+
+  <h2>How to make them (ChatGPT in Edge)</h2>
+  <div class="grid g3">
+    <div class="card"><div class="big">1️⃣</div><h3>Reference sheets first</h3><p class="muted">Make R1–R7 below (one per character, plus the villa). Regenerate until you love each face. Download each one as <b>images/refs/R1.png</b> and so on.</p></div>
+    <div class="card"><div class="big">2️⃣</div><h3>Then each scene</h3><p class="muted">Start a chat, <b>upload the reference sheets listed under "Attach"</b>, then paste the scene prompt. If a face drifts, reply: <i>"Keep everything, but make Sami's face match the reference exactly."</i></p></div>
+    <div class="card"><div class="big">3️⃣</div><h3>Save with its ID</h3><p class="muted">Save each image as <b>images/C2S.png</b> (its ID) in the project folder. Tick it here to track progress. The ticks are saved in this browser.</p></div>
+  </div>
+
+  <h2>Rules for every image</h2>
+  <div class="chips" style="margin-top:0">
+    <span class="chip">🎬 Landscape (16:9): it fills the projector</span>
+    <span class="chip">🔤 No text in images: the app adds titles, timestamps, messages and the cake writing</span>
+    <span class="chip">🩸 PG-13: no blood or gore (ChatGPT refuses it, and it's a class)</span>
+    <span class="chip">👗 Meriem's party outfit has 4 versions: the class's vote picks which one is shown</span>
+    <span class="chip">📹 CCTV shots are black and white</span>
+  </div>
+
+  <h2>Progress</h2>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b id="imgCount"></b><button class="btn" id="imgReset" style="padding:4px 10px;font-size:13px">Reset ticks</button></div><div class="progress"><i id="imgBar"></i></div></div>
+
+  <div id="imgList"></div>
+</section>
+
+</main>
+
+<script>
+/* ================= DATA ================= */
+const AWARD_BY_TYPE = {EVIDENCE:"🧹 The Cleaner", LIES:"🎭 The Liar", FRAMING:"🎯 The Framer", PRESSURE:"🤐 The Silencer"};
+const BOT_NAMES = ["Aziz","Yasmine","Rayen","Salma","Firas","Eya","Malek","Amira","Oussama","Lina","Skander","Ons","Hamza","Rania","Youssef","Nada","Wassim","Chaima","Iheb","Sarra","Ghassen","Fatma","Adam","Hiba"];
+const COLORS = ["#e5484d","#f2b544","#3ec6d8","#b794ff","#5fcf80","#ffa94d","#ff7ab6","#7aa2ff","#c9a27a","#8bd3c7"];
+const OUTFITS = ["white jacket","red dress","black hoodie","gold sequin top"];
+
+function br(v, cond, a, b, label){
+  if (v.script) return `<span class="branch">If ${label}:</span> ${a}<br><span class="branch">Otherwise:</span> ${b}`;
+  return cond ? a : b;
+}
+function val(x, v){ return typeof x === "function" ? x(v) : x; }
+function outfit(v){ return v.script ? "[the outfit the class chose]" : v.outfit; }
+function suspectLine(v){
+  if (v.script) return "<span class='branch'>+ one line about whoever has the highest suspicion score</span>";
+  const m = Math.max(v.sami, v.nour);
+  if (m === 0) return "Nobody looks at anybody.";
+  if (v.sami === m) return v.planted ? "Sami's backpack is on the table. Open. The phone is inside." : "Sami stares at the floor. “I never went in,” he keeps whispering.";
+  return "Nour sits very still, her hands deep in her cardigan pockets. She hasn't looked at you once.";
+}
+
+const WARM = [
+ {q:"It's your 21st birthday. What are you wearing?",
+  opts:["A white jacket","A red dress","A black hoodie","A gold sequin top"], w:[3,3,2,2],
+  fx:(v,i)=>{ v.outfit = OUTFITS[i]; },
+  out:i=>`Iconic. Nour films you in the ${OUTFITS[i]} for her story. 🔥 Forty people like it in two minutes.`},
+ {q:"What does the cake say?",
+  opts:["“21 & Fabulous”","“Still Not Graduated”","“Sami Owes Everyone Money”","“Trust No One”"], w:[2,2,3,2], shortSkip:true,
+  out:i=>["Classic. Nour cries a little. Yassine takes forty photos of it.","Your mother would be furious. The whole room screams laughing.","Everyone laughs. Sami laughs. <b>Yassine doesn't.</b>","Weird choice. Everyone laughs. Nobody knows why you picked it."][i]}
+];
+
+const PROLOGUE = [
+ "Midnight. The music is too loud. Nour is filming everything for her stories.",
+ "Sami and Yassine are shouting in the kitchen. Something about money.",
+ "Sami storms out. Yassine doesn't follow him.",
+ "You go up to the rooftop for some air. The wind is cold.",
+ "And then —",
+ "<b>SUNDAY. 7:40 AM.</b> Nour is screaming.",
+ "Yassine is lying at the bottom of the back staircase. He isn't moving.",
+ "You are <b>Meriem</b>. Your house. Your party. Your friend. <b>Find out what happened.</b>"
+];
+
+const CHAPTERS = [
+ {n:1, title:"Ten Minutes", clock:"7:45",
+  lines:v=>["Nour called the police. They're ten minutes away.",
+    "Sami arrives first, out of breath, still in last night's jersey. Nour sits on the stairs, her phone shaking in her hands.",
+    "You look up at the rooftop. Bottles. Broken glass. The party is still everywhere.",
+    "Ten minutes."],
+  q:"The police arrive in 10 minutes. What do you do first?",
+  opts:[
+   {t:"Clean the rooftop so the police don't think we were all drunk.", p:300, type:"EVIDENCE", fx:v=>{v.rooftop=true},
+    out:"You sweep the rooftop fast. Broken glass. A bottle. A few small white beads by the railing. You put the beads in your pocket.",
+    reveal:"You cleaned a crime scene. The beads in your pocket came from your own bracelet.", crime:"Destroying evidence at a crime scene"},
+   {t:"Gather everyone inside: nobody goes out, nobody talks to the police alone.", p:200, type:"PRESSURE",
+    out:"Everyone sits in the living room. Nobody argues. You're good at this. You keep your eyes on the back window.",
+    reveal:"You made sure no witness talked to the police alone.", crime:"Obstructing the investigation (controlling witnesses)"},
+   {t:"Search Yassine's pockets for his phone. Maybe it explains something.", p:250, type:"EVIDENCE",
+    out:"Wallet. Keys. No phone. “Where's his phone?” Sami asks. You don't answer.",
+    reveal:"You searched his pockets for a phone you'd thrown into the hedge yourself.", crime:"Tampering with a crime scene"},
+   {t:"Wait at the gate for the police. Don't touch anything.", p:0, type:"HONEST",
+    out:"You stand at the gate. You touch nothing. You don't look up at the rooftop. Not once.",
+    reveal:"You didn't touch anything. You didn't need to. You'd done it all last night.", crime:null}
+  ],
+  hook:"Nour looks up from her phone. “Guys… I filmed the whole night for my stories. If something happened… it's on my phone.” <b>Your coffee cup hits the floor.</b>"},
+ {n:2, title:"The Inspector", clock:"9:00", board:1,
+  lines:v=>["Inspector <b>Amira Ben Salah</b>. Calm voice. Small notebook.",
+    "The medical examiner speaks quietly to her. She turns to the group: “He fell down the back stairs. But he <b>didn't die right away</b>. Time of death: between 2 and 4 AM. If someone had called an ambulance… he might be alive.”",
+    br(v, v.rooftop, "“And someone cleaned the rooftop this morning. Interesting.”", "“We found broken glass up there. And these.” She holds up a small bag of <b>white beads</b>.", "the class cleaned the rooftop in Ch 1"),
+    "She looks at you. “Your house, Meriem. Who was the last person to see Yassine alive?”"],
+  q:"Who was the last person to see Yassine alive?",
+  opts:[
+   {t:"“Sami. They were fighting in the kitchen about money.”", p:300, type:"FRAMING", fx:v=>{v.sami++},
+    out:"The Inspector writes SAMI and underlines it twice. “That was at MIDNIGHT!” Sami shouts. Nobody listens.",
+    reveal:"You pointed the police at Sami.", crime:"False accusation"},
+   {t:"“Nour. She found him… a little too fast.”", p:300, type:"FRAMING", fx:v=>{v.nour++},
+    out:"The Inspector writes NOUR. Nour's coffee stops halfway to her mouth.",
+    reveal:"You pointed the police at your best friend before lunch.", crime:"False accusation"},
+   {t:"“I don't know. I was in the kitchen with Nour all night.”", p:200, type:"LIES",
+    out:"Nour opens her mouth… closes it. Then she nods. “Yes. With me.” Just like that.",
+    reveal:"You gave yourself a false alibi, and Nour lied for you without blinking.", crime:"False alibi (lying to police)"},
+   {t:"“I saw him on the rooftop around 1 AM.”", p:0, type:"HONEST",
+    out:"“I saw him on the rooftop,” you say. “…Around midnight. Maybe earlier.” The Inspector writes it down: <i>midnight</i>.",
+    reveal:"You told the truth, and changed the time.", crime:null}
+  ],
+  hook:"The medical examiner calls the Inspector back. “One more thing. There's a <b>second wound</b> on the back of his head. Older. Someone hit him hours before he fell.” <b>Every head in the room turns to Sami.</b>",
+  note:"Even the honest option gets bent: Meriem moves the time. Every time the class picks the truth, she shifts it a little. That's a clue."},
+ {n:3, title:"Who's Lying?", clock:"11:00",
+  lines:v=>["The Inspector reads you two statements.",
+    "<b>SAMI:</b> “We argued at midnight. Just words. I left at 12:30 and walked home. I never came back.”",
+    "<b>NOUR:</b> “I was inside all night. I went to bed around two. I didn't hear anything.”",
+    "“One of them is lying,” the Inspector says. “Maybe both. You know them, Meriem. Who?”"],
+  q:"Who's lying?",
+  opts:[
+   {t:"Sami. “Just words”? Look at the head wound.", p:300, type:"FRAMING", fx:v=>{v.sami++},
+    out:"The Inspector writes SAMI again. Sami goes white.",
+    reveal:"You told the police Sami's fight was more than words.", crime:"False accusation"},
+   {t:"Nour. She's hiding something.", p:350, type:"FRAMING", fx:v=>{v.nour++},
+    out:"Nour turns to you, very slowly. “Meriem?” That's all she says. It's enough.",
+    reveal:"You threw your best friend to the police. She was lying, but she was lying for you.", crime:"False accusation (to protect yourself)"},
+   {t:"Nobody. He was drunk and he fell. That's all.", p:250, type:"LIES",
+    out:"“Drunk?” The Inspector raises an eyebrow. “His blood test will tell us. It usually does.”",
+    reveal:"You told the police it was just a drunk fall.", crime:"Misleading the police"},
+   {t:"I can't tell. Check their alibis, not my opinion.", p:0, type:"HONEST",
+    out:"The Inspector nods slowly. “Good answer.” She opens her laptop.",
+    reveal:"You said “check their alibis”. Nobody checked yours.", crime:null}
+  ],
+  hook:"The Inspector turns her laptop around: Sami's phone location history. <b>00:31</b>: leaves your house. <b>01:50 to 02:06</b>: <b>standing outside your front gate.</b> <b>Sami came back.</b> Sami goes grey. “I… I came back to apologise. I never went in. I swear.”",
+  note:"Both statements are lies, and both matter: Sami's lie explodes right here, Nour's in the post-credits twist."},
+ {n:4, title:"The Bracelet", clock:"12:00", board:2, mode:"hotseat", glitch:true,
+  lines:v=>["Noon. Nour sits next to you with two coffees. She's quiet for a long time.",
+    "“Meriem… where's your bracelet? The white one I gave you. It's in all my videos from last night.”",
+    "She's looking at your wrist. A fresh scratch. Long. Red.",
+    "Then Nour turns to the room… and <b>points at one of you</b>."],
+  q:"Nour is looking at your wrist. What do you tell her?",
+  opts:[
+   {t:"“Sami ripped it off when he was drunk. Ask him.”", p:300, type:"FRAMING", fx:v=>{v.sami++},
+    out:"Nour looks at you for a long moment. “Sami left at half past twelve, Meriem. You had it at one. It's in my videos.”",
+    reveal:"You blamed Sami for your own bracelet.", crime:"False accusation"},
+   {t:"“I cut myself cleaning up the glass this morning.”", p:200, type:"LIES",
+    out:v=>br(v, v.rooftop, "“Oh. Okay.” Nour smiles. It isn't a real smile.", "“But you didn't clean anything this morning, Meriem. I was with you the whole time.”", "the class cleaned the rooftop in Ch 1"),
+    reveal:"You lied about the scratch Yassine gave you when he grabbed your wrist.", crime:"Lying to cover up a crime"},
+   {t:"“Nour… did YOU see anything last night?”", p:250, type:"PRESSURE",
+    out:"She looks at you for a long time. “I saw a lot of things last night, Meriem.” She doesn't explain.",
+    reveal:"You asked Nour what she'd seen. She'd seen everything.", crime:"Pressuring a witness"},
+   {t:"“Let's tell the Inspector everything. Together.”", p:0, type:"HONEST",
+    out:"Nour squeezes your hand. “Okay. After lunch.” You nod. Lunch takes a very long time.",
+    reveal:"You promised the truth “after lunch”. Lunch never ended.", crime:null}
+  ],
+  hook:"The projector flickers. For half a second: a black-and-white staircase. A timestamp: <b>01:12</b>. Then nothing. <i>Did anyone else see that?</i>",
+  note:"🔥 <b>Hot seat</b>: a random student's face fills the screen and <i>their</i> answer decides the story. This is also the <b>point of knowledge</b> for the verdict: bracelet, beads, scratch."},
+ {n:5, title:"The Confession", clock:"15:00",
+  lines:v=>["3 PM. Through the window you watch the Inspector question Sami in the garden. He's crying.",
+    "Then he walks inside. Everyone goes quiet.",
+    "<b>SAMI:</b> “It was me. At midnight I hit him. He fell against the fridge. Then I came back at two and stood outside like a coward. I didn't go in. If I'd gone in… <b>I killed him.</b>”",
+    "The Inspector looks at you. “You were in the kitchen at midnight, Meriem. Is that what happened?”"],
+  q:"Sami just confessed. What do you say?",
+  opts:[
+   {t:"“Yes. I saw Sami hit him. Hard.”", p:400, type:"FRAMING", fx:v=>{v.sami+=2},
+    out:"Sami stares at you. “You… saw that?” Handcuffs click. Sami doesn't fight.",
+    reveal:"You backed up a false confession. Sami left in handcuffs.", crime:"False testimony against an innocent person"},
+   {t:"Say nothing. Let him take it.", p:250, type:"LIES",
+    out:"You look at the floor. The silence does the work for you. The Inspector takes out the handcuffs.",
+    reveal:"You watched an innocent man confess to your crime, and said nothing.", crime:"Letting an innocent person take the blame"},
+   {t:"“Ask Nour. She was in the kitchen too.”", p:300, type:"FRAMING", fx:v=>{v.nour++},
+    out:"Every head turns to Nour. “I… I was getting ice,” she says. Her hands are shaking. The Inspector writes something down.",
+    reveal:"You dragged your best friend into Sami's confession.", crime:"False accusation"},
+   {t:"“That was at midnight. Yassine was fine after. Sami didn't kill him.”", p:0, type:"HONEST",
+    out:"The Inspector closes her notebook. “She's right, Sami. He was alive after 2 AM. Your punch didn't kill him.” Then she turns to you. “So, Meriem… what happened after midnight?”",
+    reveal:"You saved Sami, and the Inspector turned to look at you.", crime:null}
+  ],
+  hook:"The Inspector's phone rings. <b>Fares</b>, the club president. She listens. Hangs up. “Yassine messaged Fares at 1:03 AM. He was going to <b>expose someone</b> tonight.” She looks around the room. “Somebody in this house had a very good reason.”",
+  note:"Legal gold: a <b>false confession</b> (a confession isn't proof) and <b>causation</b> (Sami's punch is assault, but it didn't cause the death)."},
+ {n:6, title:"The Buzzing Bag", clock:"20:00", board:3,
+  lines:v=>["Evening. You go up to your room to change.",
+    "Something is buzzing in your bag.",
+    "At the very bottom: <b>Yassine's phone</b>. Cracked screen. 7% battery. 23 missed calls from his mother.",
+    "Stuck to the back, a yellow note. Capital letters: <b style='color:var(--red)'>I SAW YOU.</b>",
+    "“Someone put this here,” you whisper. “Someone wants me to look guilty.”"],
+  q:"Yassine's phone is in your bag, with a note: I SAW YOU. What do you do?",
+  opts:[
+   {t:"Slip it into Sami's backpack.", p:400, type:"FRAMING", fx:v=>{v.sami+=2; v.planted=true},
+    out:"Sami's backpack is by the door. Zip. Done. Ten minutes later, a police officer picks it up.",
+    reveal:"You planted the victim's phone on an innocent man.", crime:"Planting evidence on an innocent person"},
+   {t:"Throw it into the sea from the rooftop.", p:400, type:"EVIDENCE",
+    out:"A long throw. A small splash. Gone. The note goes in the toilet.",
+    reveal:"You threw the victim's phone into the sea.", crime:"Destroying evidence"},
+   {t:"Unlock it and read the last messages first.", p:200, type:"EVIDENCE",
+    out:"Unread messages from <b>Sami</b>. <span class='msg'>01:52 I'm outside bro</span> <span class='msg'>01:58 I'm sorry. Please come out.</span> <span class='msg'>02:02 ok. tomorrow then.</span> He was lying twenty metres away. You delete the conversation.",
+    reveal:"You read Sami's apology to a dying man, and deleted it.", crime:"Tampering with evidence"},
+   {t:"Take it to the Inspector. Now.", p:0, type:"HONEST",
+    out:"You walk down the stairs with the phone in your hand. Halfway down, you stop. You turn around. The phone goes back in the bag.",
+    reveal:"You walked halfway to the truth, and turned around.", crime:null}
+  ],
+  hook:"Downstairs, the Inspector is on the phone: “…the neighbour has a <b>camera</b>? Facing the <b>back staircase</b>? Send me everything. Tonight.”",
+  note:"The narration never says Meriem <i>didn't</i> put the phone there. Who wrote I SAW YOU? That's answered in the post-credits."},
+ {n:7, title:"The Arrest", clock:"22:00", mode:"rapid", dur:10,
+  lines:v=>["10 PM. Everyone in the living room.",
+    "“I'm making an arrest tonight,” the Inspector says. “Meriem, you've helped me all day. One name. <b>You have ten seconds.</b>”",
+    suspectLine(v),
+    "Ten. Nine. Eight…"],
+  q:"One name. Who does the Inspector arrest?",
+  opts:[
+   {t:"Sami: the punch, the lies, he came back.", p:500, type:"FRAMING", fx:v=>{v.accused="Sami"},
+    out:"“Thank you, Meriem.” The Inspector walks towards <b>Sami</b>… then stops. Her phone buzzes. A video file. “One moment. Your neighbour just sent me something.”",
+    reveal:"You almost sent Sami to prison for your crime.", crime:"Perverting the course of justice (false accusation)"},
+   {t:"Nour: she found him, and she's hiding something.", p:500, type:"FRAMING", fx:v=>{v.accused="Nour"},
+    out:"“Thank you, Meriem.” The Inspector walks towards <b>Nour</b>. Nour doesn't move. She just looks at you. Then the Inspector's phone buzzes. A video file. “One moment. Your neighbour just sent me something.”",
+    reveal:"You almost sent your best friend to prison for your crime.", crime:"Perverting the course of justice (false accusation)"},
+   {t:"Nobody. It was an accident. Close the case.", p:400, type:"LIES",
+    out:"“An accident?” The Inspector tilts her head. “Then you won't mind if I watch what your neighbour just sent me.”",
+    reveal:"You tried to close the case as a drunk accident.", crime:"Obstructing justice"},
+   {t:"Nobody. There isn't enough evidence yet.", p:0, type:"HONEST",
+    out:"“Nobody?” The Inspector almost smiles. “Good. Because your neighbour just sent me something.”",
+    reveal:"You finally said “nobody”. The camera had already seen everything.", crime:null}
+  ],
+  note:"⚡ Rapid vote: only 10 seconds. Count down out loud!"}
+];
+
+const LEAK = {
+  msg:"“Tomorrow I tell everyone who stole the club money. But first I'm giving <b>M.</b> one chance to explain. Rooftop.”",
+  reveal:k=> k===3 ? "Three of you were told about “M.”. All three stayed silent." : k===0 ? "Three of you were told about “M.”. All three leaked it. Nobody listened." : `${k} of the 3 people told about “M.” stayed silent.`
+};
+
+const FOOTAGE = v=>[
+ ["01:10:22","Yassine climbs to the rooftop."],
+ ["01:10:51",`A girl in a <b>${outfit(v)}</b> follows him. A <b>white bracelet</b> on her wrist.`],
+ ["01:11:40","They argue. He shows her something on his phone."],
+ ["01:12:05","<b>She pushes him.</b> He grabs her wrist as he falls. The bracelet snaps."],
+ ["01:13:30","She comes down. Kneels. <b>He moves his arm.</b> She takes the phone from his hand."],
+ ["01:13:52","She throws the phone into the hedge."],
+ ["01:14:02","She walks back inside. The music never stopped."],
+ ["01:15:47","She goes back up to the rooftop. Picks up small white beads, one by one."],
+ ["01:16:10","She turns towards the camera."]
+];
+const POST = [
+ ["02:01:12","The back door opens. Someone else comes out."],
+ ["02:01:30","<b>Nour.</b> She sees Yassine. She stops."],
+ ["02:01:45","She kneels next to him. <b>He reaches for her hand.</b>"],
+ ["02:02:10","Something buzzes in the hedge. She picks it up: his phone."],
+ ["02:02:31","She stands. She looks at him for nine seconds."],
+ ["02:02:40","She goes back inside."]
+];
+
+const JURY = [
+ {q:"When Meriem pushed Yassine, what crime was it?",
+  opts:["Murder: she intended to kill him","Manslaughter: she didn't intend to kill him","An accident: no crime","Self-defence"],
+  dist:[0.35,0.42,0.1,0.13],
+  explain:"<b>Every crime has three elements.</b> <b>Legal</b>: a law defines it before the act (principle of legality). <b>Material</b> (<i>actus reus</i>): the act. The camera shows the push. <b>Mental</b> (<i>mens rea</i>): her intent, which the camera can't show. So a court looks at the circumstances: the motive (the club money), the push at the top of the stairs, and what she did <i>after</i>. Leaving him alive and covering it up is evidence of intent."},
+ {q:"Nour saw him alive and walked away. What is she guilty of?",
+  opts:["Nothing: she didn't push anyone","Failure to assist a person in danger","Accomplice to the murder","Exactly the same as Meriem"],
+  dist:[0.2,0.45,0.2,0.15], fullOnly:true,
+  explain:"Nour did nothing <i>before or during</i> the push, so she's not an accomplice to the homicide. But at 2:01 he was <b>alive</b> and reached for her hand. Walking away is <b>failure to assist a person in danger</b>: a crime by <i>omission</i>, because doing nothing can be a crime. Taking his phone is <b>concealing evidence</b>. An ambulance at 2:01 might have saved him."},
+ {q:"And YOU? Are you legally guilty as her accomplices?",
+  opts:["Yes, we all helped her","Only the ones with the highest scores","No, we didn't know","Only after we saw the clues"],
+  dist:[0.2,0.18,0.37,0.25],
+  explain:"<b>Complicity needs two things:</b> an <b>act of help</b> (✅ all game) and <b>knowledge + intent</b>: you must <i>know</i> you're helping a crime. At the start you didn't know. But there was the scratch, “M.”, the phone with I SAW YOU…<b>From what moment would a court say you knew?</b> And the three who kept the secret: did they know more than the rest?"}
+];
+
+const SHOCKS = [
+ ["~6","💀","The party is over. Yassine is dead at the bottom of the stairs.",true],
+ ["~8","📹","Nour: “I filmed the whole night.”"],
+ ["~12","🩸","A second, older head wound: someone hit him hours before."],
+ ["~15","📍","Sami's phone location: he came back and stood outside your gate at 2 AM."],
+ ["~17","🔥","Hot seat: one student's face on the screen. They answer for everyone."],
+ ["~18","📺","The projector glitches: a staircase, 01:12. Then nothing."],
+ ["~20","😱","Sami confesses: “It was me.”",true],
+ ["~21","📞","“Yassine was going to expose someone tonight.”"],
+ ["~22","🤫","Three phones get a secret: “…one chance to explain, M.”"],
+ ["~24","📱","The victim's phone is in YOUR bag, with a note: I SAW YOU.",true],
+ ["~25","💔","Sami was outside texting “I'm sorry, come out” while Yassine was dying."],
+ ["~26","📹","There's a camera on the back staircase."],
+ ["~29","👗","The girl on the CCTV wears the outfit YOU chose at the party."],
+ ["~30","🫵","MERIEM. You.",true],
+ ["~32","⛓","The board flips: your points were Complicity Points.",true],
+ ["~34","🎞","Post-credits: Nour saw him alive. The note was hers.",true]
+];
+
+const RUN = [
+ {l:"Join",f:3,s:2.5,k:"setup"},{l:"Party 🎉",f:2.5,s:1.5,k:"setup"},{l:"Ch1",f:3,s:2.5,k:"story"},
+ {l:"Ch2 🏆",f:3.5,s:3,k:"story"},{l:"Ch3",f:3,s:2.5,k:"story"},{l:"Ch4 🔥🏆",f:3.5,s:3,k:"story"},
+ {l:"Ch5",f:3,s:2.5,k:"story"},{l:"🤫",f:1.5,s:1,k:"story"},{l:"Ch6 🏆",f:3,s:2.5,k:"story"},
+ {l:"Ch7 ⚡",f:1.5,s:1.5,k:"story"},{l:"Footage",f:3,s:2.5,k:"finale"},
+ {l:"Flip",f:2.5,s:2,k:"finale"},{l:"Post-credits",f:1.5,s:1,k:"finale"},{l:"Verdict",f:6,s:3.5,k:"law"}
+];
+
+const CHARS = [
+ {name:"Meriem", color:"#f2b544", role:"You (the class)", desc:"21, the host. Treasurer of the student club. Everyone trusts her."},
+ {name:"Yassine", color:"#8e939d", role:"The victim", desc:"Honest. Stubborn. Found at the bottom of the back stairs."},
+ {name:"Nour", color:"#ff7ab6", role:"Best friend", desc:"Sweet. Films everything for her stories. Notices everything. Maybe too much."},
+ {name:"Sami", color:"#ffa94d", role:"Roommate", desc:"Hot-headed. Owes Yassine 400 dinars. They fought at midnight. Says he went home."},
+ {name:"Amira Ben Salah", color:"#5fcf80", role:"The Inspector", desc:"Calm, patient, writes everything down."}
+];
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+function initials(n){ return n.trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase(); }
+function avatar(p, size){ size = size||36; return `<span class="av" style="width:${size}px;height:${size}px;background:${p.color};font-size:${Math.round(size*0.38)}px">${initials(p.name)}</span>`; }
+function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
+function shortText(t){ const s = t.replace(/<[^>]+>/g,"").replace(/[“”]/g,""); return s.length > 34 ? s.slice(0,32).trim()+"…" : s; }
+function weighted(ws){ const tot = ws.reduce((a,b)=>a+b,0); let r = Math.random()*tot; for (let i=0;i<ws.length;i++){ r -= ws[i]; if (r <= 0) return i; } return ws.length-1; }
+function fakeQR(){
+  const n = 25, c = 5; let seed = 7; const rnd = () => (seed = (seed*9301+49297)%233280)/233280;
+  let r = "";
+  const finder = (x,y) => `<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" fill="#000"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}" fill="#000"/>`;
+  const inF = (x,y) => (x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);
+  for (let y=0;y<n;y++) for (let x=0;x<n;x++) if (!inF(x,y) && rnd()>0.5) r += `<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}" fill="#000"/>`;
+  return `<svg width="${n*c}" height="${n*c}" viewBox="0 0 ${n*c} ${n*c}">${r}${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}</svg>`;
+}
+
+/* ================= STATIC RENDERS ================= */
+function renderStatic(){
+  const half = Math.ceil(SHOCKS.length/2);
+  const li = s => `<li class="${s[3]?'big-one':''}"><span class="m">min ${s[0]}</span>${s[1]} ${s[3]?'<b>'+s[2]+'</b>':s[2]}</li>`;
+  $("#smapA").innerHTML = SHOCKS.slice(0,half).map(li).join("");
+  $("#smapB").innerHTML = SHOCKS.slice(half).map(li).join("");
+  const row = (key, el, totEl) => {
+    const tot = RUN.reduce((a,r)=>a+r[key],0);
+    el.style.width = (tot/41*100)+"%";
+    el.innerHTML = RUN.filter(r=>r[key]>0).map(r=>`<div class="rs-seg rs-${r.k}" style="flex:${r[key]}" title="${r.l} · ${r[key]} min">${r.l}</div>`).join("");
+    totEl.textContent = "≈ " + tot + " min";
+  };
+  row("f", $("#rsFull"), $("#rsFullTotal"));
+  row("s", $("#rsShort"), $("#rsShortTotal"));
+  $("#chars").innerHTML = CHARS.map(c=>`<div class="card char">${avatar(c,44)}<div><div class="kicker">${c.role}</div><h3>${c.name}</h3><p class="muted" style="font-size:14px;margin:4px 0 0">${c.desc}</p></div></div>`).join("");
+
+  const V = {script:true};
+  $("#warmScript").innerHTML = WARM.map((w,j)=>`<div class="q">📱 ${w.q} ${w.shortSkip?'<span class="badge">full version only</span>':''}</div>
+    <div class="tbl"><table><tr><th></th><th>Option</th><th>What happens</th></tr>${w.opts.map((o,i)=>`<tr><td>${"ABCD"[i]}</td><td>${o}</td><td>${w.out(i)}</td></tr>`).join("")}</table></div>`).join("")
+    + `<div class="narr" style="margin-top:14px">${PROLOGUE.map(l=>`<p>${l}</p>`).join("")}</div>`;
+  const chHtml = c => `
+    <article class="ch-card">
+      <header><span class="ch-num">Chapter ${c.n}</span><h3>${c.title}</h3><span class="clock">⏰ ${c.clock}</span>
+        ${c.optional?'<span class="badge">cut in the short version</span>':''}
+        ${c.mode==="hotseat"?'<span class="badge red">🔥 Hot seat: one random student decides (×2 points)</span>':''}
+        ${c.mode==="rapid"?'<span class="badge red">⚡ 10-second rapid vote</span>':''}
+        ${c.board?`<span class="badge amber">🏆 Top Detectives #${c.board} after this</span>`:''}</header>
+      <div class="narr">${c.lines(V).map(l=>`<p>${l}</p>`).join("")}</div>
+      <div class="q">📱 ${c.q}</div>
+      <div class="tbl"><table class="opts">
+        <tr><th></th><th>Option on the phone</th><th>Type</th><th>Pts</th><th>If the class picks it…</th><th>Finale montage line</th></tr>
+        ${c.opts.map((o,i)=>`<tr><td>${"ABCD"[i]}</td><td>${o.t}</td><td><span class="type t-${o.type}">${o.type}</span></td><td class="pts">${o.p}</td><td>${val(o.out,V)}</td><td class="rev">${c.clock} — ${o.reveal}</td></tr>`).join("")}
+      </table></div>
+      ${c.hook?`<div class="shock static-shock"><span class="tag">⚡ SHOCK: end of chapter</span>${c.hook}</div>`:''}
+      ${c.note?`<p class="note">💡 ${c.note}</p>`:''}
+    </article>`;
+  const leakHtml = `
+    <article class="ch-card">
+      <header><span class="ch-num">Interlude</span><h3>The Secret</h3><span class="clock">⏰ 16:00</span><span class="badge red">🤫 3 random phones only · 15 s</span></header>
+      <p>The projector says: <i>"Three of you just received a secret. Check your phone. Or don't."</i></p>
+      <div class="secret">🔒 <b>TOP SECRET.</b> Only you and 2 others can see this. Fares forwarded you Yassine's 1:03 AM message: <span class="msg">${LEAK.msg}</span></div>
+      <div class="tbl"><table><tr><th>Choice</th><th>Points</th><th>What happens</th></tr>
+        <tr><td>🔔 Leak it to the big screen</td><td>0</td><td>Their face appears: "🔔 LEAK!" The message goes up on the projector. Everyone is doing the same maths: <b>M.</b>…</td></tr>
+        <tr><td>🤐 Keep it secret (or do nothing)</td><td>+300 <span class="type t-EVIDENCE">EVIDENCE</span></td><td>If nobody leaks: "Three of you knew something. Three of you stayed silent."</td></tr></table></div>
+      <p class="note">💡 This feeds jury vote 3: the ones who kept the secret <i>knew more</i>. Are they more guilty?</p>
+    </article>`;
+  $("#scriptList").innerHTML = CHAPTERS.map(c => chHtml(c) + (c.n===5 ? leakHtml : "")).join("");
+  $("#footageTbl").innerHTML = `<tr><th style="width:110px">Timestamp</th><th>What we see</th></tr>` + FOOTAGE(V).map(f=>`<tr><td style="font-family:var(--mono)">${f[0]}</td><td>${f[1]}</td></tr>`).join("");
+  $("#postTbl").innerHTML = `<tr><th style="width:110px">Timestamp</th><th>What we see</th></tr>` + POST.map(f=>`<tr><td style="font-family:var(--mono)">${f[0]}</td><td>${f[1]}</td></tr>`).join("");
+}
+
+/* ================= TABS ================= */
+function showTab(id){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===id));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active", p.id===id));
+  window.scrollTo({top: document.querySelector(".tabs-bar").offsetTop});
+}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click", ()=>showTab(t.dataset.tab)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click", ()=>showTab(b.dataset.go)));
+
+/* ================= DEMO ENGINE ================= */
+let S, STEPS, VOTE = null, TIMERS = [], CUR = null;
+const blankCats = () => ({EVIDENCE:0,LIES:0,FRAMING:0,PRESSURE:0});
+
+function newGame(){
+  const short = $("#shortToggle").checked;
+  S = {
+    short, step:0, me:null, joinColor:COLORS[1], lobbyCount:0,
+    bots: BOT_NAMES.map((name,i)=>({name, color:COLORS[(i+3)%COLORS.length], bold:0.3+Math.random()*0.7, pts:0, cats:blankCats(), speed:0, choices:[]})),
+    v:{rooftop:false, sami:0, nour:0, planted:false, accused:null, honest:0, outfit:OUTFITS[0]},
+    majority:{}, timeline:[], warm:{}, jury:{}, leak:null, last:null
+  };
+  STEPS = [{k:"join"},{k:"rules"}];
+  WARM.forEach((w,j)=>{ if (short && w.shortSkip) return; STEPS.push({k:"warm",j},{k:"warmres",j}); });
+  STEPS.push({k:"prologue"});
+  CHAPTERS.forEach(c=>{
+    if (short && c.optional) return;
+    STEPS.push({k:"story",c},{k:"vote",c},{k:"result",c});
+    if (c.board) STEPS.push({k:"board",n:c.board});
+    if (c.n===5) STEPS.push({k:"leak"},{k:"leakres"});
+  });
+  STEPS.push({k:"footage"},{k:"meriem"},{k:"montage"},{k:"flip"},{k:"awards"},{k:"post"});
+  JURY.forEach((J,j)=>{ if (short && J.fullOnly) return; STEPS.push({k:"jury",j},{k:"juryres",j}); });
+  STEPS.push({k:"end"});
+  render();
+}
+function clearTimers(){
+  TIMERS.forEach(t=>{clearTimeout(t); clearInterval(t);}); TIMERS = [];
+  if (VOTE && VOTE.iv) clearInterval(VOTE.iv);
+}
+function everyone(){ return [S.me, ...S.bots]; }
+function ranked(){ return everyone().slice().sort((a,b)=>b.pts-a.pts); }
+function myRank(){ return ranked().indexOf(S.me)+1; }
+function ensureMe(name){
+  if (S.me) return;
+  S.me = {name:(name||"You").slice(0,18), color:S.joinColor, pts:0, cats:blankCats(), speed:0, choices:[], isMe:true};
+}
+function phoneTop(icon){ icon = icon||"🔍"; return `<div class="ph-top"><span>${S.me?avatar(S.me,22)+" "+S.me.name:""}</span><span class="pill">${icon} ${S.me?fmt(S.me.pts):0}</span></div>`; }
+function watchScreen(title, sub, emoji){ return phoneTop() + `<div class="ph-center"><div style="font-size:40px">${emoji||"👀"}</div><div class="ph-title">${title}</div><div class="muted" style="font-size:14px">${sub||"Watch the big screen."}</div></div>`; }
+function flash(delay){ TIMERS.push(setTimeout(()=>{ const p=$("#proj"); p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash"); }, delay||0)); }
+
+/* ---- vote engine ---- */
+function startVote(opts, dur, botPick, onResolve, voters){
+  voters = voters || S.bots;
+  const bots = voters.map(b=>{ const t = 1.2 + Math.random()*(dur-2.5); return {b, opt:botPick(b), t, realT:t, done:false}; });
+  VOTE = {opts, dur, start:performance.now(), my:null, myT:null, counts:opts.map(()=>0), bots, of:voters.length+1, resolved:false, onResolve};
+  VOTE.iv = setInterval(tickVote, 100);
+  tickVote();
+}
+function tickVote(){
+  if (!VOTE || VOTE.resolved) return;
+  const el = (performance.now()-VOTE.start)/1000;
+  VOTE.bots.forEach(x=>{ if (!x.done && x.t<=el){ x.done=true; VOTE.counts[x.opt]++; } });
+  const total = VOTE.counts.reduce((a,b)=>a+b,0);
+  VOTE.counts.forEach((c,i)=>{ const f=document.getElementById("vf"+i), n=document.getElementById("vn"+i); if(f) f.style.width=(c/VOTE.of*100)+"%"; if(n) n.textContent=c; });
+  const left = Math.max(0, VOTE.dur-el);
+  const cd = document.getElementById("cd"); if (cd) cd.textContent = Math.ceil(left)+"s";
+  const vc = document.getElementById("vc"); if (vc) vc.textContent = total+" / "+VOTE.of+" voted";
+  const tm = document.getElementById("ptimer"); if (tm) tm.style.width = (left/VOTE.dur*100)+"%";
+  if (el >= VOTE.dur || (VOTE.my!==null && VOTE.bots.every(x=>x.done))) resolveVote();
+}
+function castVote(i){
+  if (!VOTE || VOTE.resolved || VOTE.my!==null) return;
+  const el = (performance.now()-VOTE.start)/1000;
+  VOTE.my = i; VOTE.myT = el; VOTE.counts[i]++;
+  VOTE.bots.forEach(x=>{ if (!x.done){ const ff = el + 0.3 + Math.random()*1.4; if (x.t > ff) x.t = ff; } });
+  document.querySelectorAll(".ph-btn[data-v]").forEach(b=>{ const k=+b.dataset.v; b.classList.toggle("sel", k===i); b.classList.toggle("dim", k!==i); });
+  const st = document.getElementById("pstatus"); if (st) st.textContent = "Locked in. Waiting for the others…";
+}
+function resolveVote(){
+  if (!VOTE || VOTE.resolved) return;
+  VOTE.resolved = true; clearInterval(VOTE.iv);
+  const max = Math.max(...VOTE.counts);
+  const tied = VOTE.counts.map((c,i)=>c===max?i:-1).filter(i=>i>=0);
+  const maj = tied.includes(VOTE.my) ? VOTE.my : tied[0];
+  VOTE.onResolve(maj, VOTE);
+  S.step++; render();
+}
+
+/* ---- scoring ---- */
+function addPts(p, type, gain, bonus){ p.pts += gain; if (type!=="HONEST") p.cats[type] += gain; p.speed += bonus||0; }
+function scoreChapter(c, maj, V){
+  const hot = c.mode==="hotseat";
+  if (hot && V.my!==null) maj = V.my;
+  const apply = (p, i, t, mult) => {
+    const o = c.opts[i];
+    const bonus = o.p>0 ? Math.round(100*Math.max(0,V.dur-t)/V.dur) : 0;
+    const gain = (o.p + bonus) * mult;
+    addPts(p, o.type, gain, bonus);
+    p.choices.push({c:c.n, i});
+    return {gain, bonus, base:o.p, type:o.type, i, mult};
+  };
+  if (V.my!==null) S.last = apply(S.me, V.my, V.myT, hot?2:1);
+  else { S.last = {none:true}; S.me.choices.push({c:c.n, i:null}); }
+  V.bots.forEach(x=>{ if (x.done) apply(x.b, x.opt, x.realT, 1); x.b.bold = Math.min(1, x.b.bold+0.07); });
+  const o = c.opts[maj];
+  if (o.fx) o.fx(S.v);
+  if (o.type==="HONEST") S.v.honest++;
+  S.majority[c.n] = maj; S.timeline.push({ch:c.n});
+  S.lastCounts = V.counts.slice(); S.lastMaj = maj; S.lastOf = V.of;
+}
+function botPickFor(c){
+  const idx = CHAPTERS.indexOf(c);
+  return b => weighted(c.opts.map(o => o.p===0 ? (1.25-b.bold)*1.1 : (o.p/300)*b.bold*(1+0.08*idx)));
+}
+
+/* ---- shared UI ---- */
+function voteRows(opts, counts, win, of){
+  of = of||25;
+  return opts.map((t,i)=>`<div class="vrow ${win===i?'win':''}"><div class="vletter">${"ABCD"[i]}</div><div class="vbar"><div class="vfill" id="vf${i}" style="width:${counts?counts[i]/of*100:0}%"></div><div class="vtext">${t}${win===i?' <b style="color:var(--amber)">✓</b>':''}</div></div><div class="vcount" id="vn${i}">${counts?counts[i]:0}</div></div>`).join("");
+}
+function boardRows(list, icon){
+  const top = list.slice(0,5);
+  let h = top.map((p,i)=>`<div class="brow ${p.isMe?'me':''}" style="animation-delay:${i*0.12}s"><span class="brank">#${i+1}</span>${avatar(p,36)}<span>${p.name}${p.isMe?' <span class="muted">(you)</span>':''}</span><span class="bpts">${icon} ${fmt(p.pts)}</span></div>`).join("");
+  const r = list.indexOf(S.me);
+  if (r >= 5) h += `<div class="brow me" style="animation-delay:.7s"><span class="brank">#${r+1}</span>${avatar(S.me,36)}<span>${S.me.name} <span class="muted">(you)</span></span><span class="bpts">${icon} ${fmt(S.me.pts)}</span></div>`;
+  return h;
+}
+function voteHeader(label, dur, color){ return `<div class="p-top"><div class="p-chapter" ${color?`style="color:${color}"`:''}>${label}</div><div class="countdown" id="cd">${dur}s</div></div>`; }
+function phoneVote(q, opts, dur, extra, status){
+  return `<div class="timer"><i id="ptimer"></i></div>${extra||""}<div class="ph-q">${q}</div>${opts.map((o,i)=>`<button class="ph-btn" data-v="${i}"><b>${"ABCD"[i]}.</b> ${o}</button>`).join("")}<div class="muted" id="pstatus" style="font-size:12px;text-align:center">${status||(dur+" seconds. Faster = more points.")}</div>`;
+}
+function bindVoteButtons(){ document.querySelectorAll(".ph-btn[data-v]").forEach(b=>b.onclick=()=>castVote(+b.dataset.v)); }
+function myTitle(){
+  if (S.me.pts === 0) return "😇 Clean Record";
+  const k = Object.keys(S.me.cats).reduce((a,b)=>S.me.cats[b]>S.me.cats[a]?b:a);
+  return AWARD_BY_TYPE[k];
+}
+function computeAwards(){
+  const all = everyone();
+  const maxBy = f => all.reduce((a,b)=>f(b)>f(a)?b:a);
+  const minBy = f => all.reduce((a,b)=>f(b)<f(a)?b:a);
+  const leakers = S.leak ? S.leak.leakers : [];
+  const wb = leakers.includes(S.me) ? S.me : leakers[0];
+  return [
+    {i:"👑", t:"Main Accomplice", p:maxBy(x=>x.pts), v:x=>fmt(x.pts)+" pts"},
+    {i:"🧹", t:"The Cleaner", p:maxBy(x=>x.cats.EVIDENCE), v:x=>fmt(x.cats.EVIDENCE)+" evidence"},
+    {i:"🎭", t:"The Liar", p:maxBy(x=>x.cats.LIES), v:x=>fmt(x.cats.LIES)+" lies"},
+    {i:"🎯", t:"The Framer", p:maxBy(x=>x.cats.FRAMING), v:x=>fmt(x.cats.FRAMING)+" framing"},
+    {i:"🤐", t:"The Silencer", p:maxBy(x=>x.cats.PRESSURE), v:x=>fmt(x.cats.PRESSURE)+" pressure"},
+    {i:"⚡", t:"Fastest Hands", p:maxBy(x=>x.speed), v:x=>"+"+fmt(x.speed)+" speed"},
+    wb ? {i:"🔔", t:"Whistleblower", p:wb, v:()=>"leaked “M.”"} : {i:"🔔", t:"Whistleblower", p:{name:"Nobody", color:"#333"}, v:()=>"everyone stayed silent"},
+    {i:"😇", t:"Clean Record", p:minBy(x=>x.pts), v:x=>fmt(x.pts)+" pts"}
+  ];
+}
+
+/* ---- step renderers ---- */
+const R = {};
+R.join = () => {
+  const lobby = S.bots.slice(0,S.lobbyCount).map(b=>avatar(b,34)).join("") + (S.me?avatar(S.me,34):"");
+  const count = S.lobbyCount + (S.me?1:0);
+  return {
+    proj:`<div class="p-center"><div class="p-kicker">Scan to join</div><div class="p-title">NOBODY SAW ANYTHING</div>
+      <div class="join-row"><div class="qr">${fakeQR()}</div><div><div class="p-big" id="joinCount">${count} / 25</div><div class="muted">players joined</div></div></div>
+      <div class="lobby" id="lobby">${lobby}</div></div>`,
+    phone: S.me ? watchScreen(`You're in, ${S.me.name} 🎉`, "Your face is on the big screen.")
+      : `<div class="ph-center" style="gap:12px"><div class="ph-title">Join the game</div>
+         <input class="ph-input" id="nameIn" placeholder="Your name" maxlength="18">
+         <div class="muted" style="font-size:12px">📷 In the real app you take a selfie here. In the demo, pick a colour:</div>
+         <div class="swatches">${COLORS.slice(0,6).map(c=>`<span class="sw ${c===S.joinColor?'on':''}" data-c="${c}" style="background:${c}"></span>`).join("")}</div>
+         <button class="ph-btn main" id="joinBtn">Join</button></div>`,
+    label:"Lobby: students scan the QR code", next:"Start ▶",
+    notes:"Students scan the QR code, type a name and take a selfie, and their face pops into the lobby. <b>Join on the phone →</b>",
+    after:()=>{
+      if (!S.me){
+        const go = ()=>{ ensureMe($("#nameIn").value.trim()); render(); };
+        $("#joinBtn").onclick = go;
+        $("#nameIn").onkeydown = e=>{ if (e.key==="Enter") go(); };
+        document.querySelectorAll(".sw").forEach(s=>s.onclick=()=>{ S.joinColor=s.dataset.c; document.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on", x===s)); });
+      }
+      if (S.lobbyCount < S.bots.length){
+        const iv = setInterval(()=>{
+          if (S.lobbyCount >= S.bots.length){ clearInterval(iv); return; }
+          const b = S.bots[S.lobbyCount++];
+          const lb = $("#lobby"); if (lb) lb.insertAdjacentHTML("beforeend", avatar(b,34));
+          const jc = $("#joinCount"); if (jc) jc.textContent = (S.lobbyCount+(S.me?1:0))+" / 25";
+        }, 200);
+        TIMERS.push(iv);
+      }
+    },
+    beforeNext:()=>{ S.lobbyCount = S.bots.length; ensureMe(($("#nameIn")||{}).value); }
+  };
+};
+R.rules = () => ({
+  proj:`<div class="p-kicker">How to play</div><div class="p-title" style="margin-bottom:14px">Tonight, you are all one person: Meriem.</div>
+    <ul class="rules">${["📖 Follow the story on the big screen.","📱 When a question appears, vote on your phone before the timer ends.","🗳 The majority decides what Meriem does.","🔍 Smart, <b>bold</b> moves earn Investigation Points. Fast answers earn a bonus.","🔥 Watch out: sometimes the screen picks <b>one</b> of you.","🏆 The best detectives get their face on the board."].map((r,i)=>`<li style="animation-delay:${i*0.35}s">${r}</li>`).join("")}</ul>`,
+  phone: watchScreen("You're in.", "Read the rules on the big screen."),
+  label:"Rules", next:"Let's party 🎉",
+  notes:"Read the rules out loud. Rule 4 is the bait: <b>bold</b> moves pay. Nobody knows yet what \"bold\" will mean."
+});
+R.warm = st => {
+  const W = WARM[st.j];
+  return {proj: voteHeader("🎉 Saturday, 9 PM · The party", 10) + `<div class="p-q">${W.q}</div>${voteRows(W.opts,null,-1)}<div class="muted" id="vc" style="margin-top:8px;font-family:var(--mono);font-size:13px">0 / 25 voted</div>`,
+    phone: phoneTop() + phoneVote(W.q, W.opts, 10, "", "Warm-up: no points, just fun."),
+    label:`Party vote ${st.j+1} (10 s, no points)`, next:"Close the vote now",
+    notes:"Warm-up: silly votes, no points. It gets the room laughing and loose before the death hits." + (st.j===0 ? " <b>Presenter secret: the outfit they pick comes back in the CCTV footage.</b>" : ""),
+    after:()=>{ bindVoteButtons(); startVote(W.opts, 10, ()=>weighted(W.w), (maj,V)=>{ S.warm[st.j]={counts:V.counts.slice(), maj}; if (W.fx) W.fx(S.v, maj); }); },
+    isVote:true};
+};
+R.warmres = st => {
+  const W = WARM[st.j], r = S.warm[st.j];
+  return {proj:`<div class="p-chapter">🎉 The party · The class decided</div><div class="p-q" style="font-size:18px">${W.q}</div><div class="compact">${voteRows(W.opts, r.counts, r.maj)}</div><div class="outcome">${W.out(r.maj)}</div>`,
+    phone: watchScreen("😂 No points. Just fun.", "Enjoy the party while it lasts.", "🎉"),
+    label:`Party vote ${st.j+1}: result`, next: (st.j===0 && !S.short) ? "Next party vote ▶" : "Midnight… ▶",
+    notes: st.j===0 ? `The outfit is saved: <b>${S.v.outfit}</b>. Remember it for the finale.` : "Last laugh before it goes dark."};
+};
+R.prologue = () => ({
+  proj:`<div class="p-chapter">Prologue</div><div class="p-narr" style="margin-top:10px">${PROLOGUE.map((l,i)=>`<p style="animation-delay:${i*0.7}s">${l}</p>`).join("")}</div>`,
+  phone: watchScreen("…", "Listen.", "🌙"),
+  label:"Prologue: the death", next:"Chapter 1 ▶",
+  notes:"Kill the music at \"And then —\". The memory jumps from the rooftop straight to morning: <b>the first clue</b>.",
+  after:()=>flash(4200)
+});
+R.story = st => {
+  const c = st.c;
+  return {proj:`<div class="p-chapter">Chapter ${c.n} · ${c.clock}</div><div class="p-title">${c.title}</div><div class="p-narr" style="margin-top:12px">${c.lines(S.v).map((l,i)=>`<p style="animation-delay:${i*0.6}s">${l}</p>`).join("")}</div>`,
+    phone: watchScreen(`Chapter ${c.n}: ${c.title}`, c.mode==="hotseat" ? "Someone is about to be picked…" : c.mode==="rapid" ? "Get ready. This one is fast." : "Listen… a vote is coming."),
+    label:`Chapter ${c.n}: story`, next: c.mode==="hotseat" ? "🔥 Pick the hot seat ▶" : "Open the vote ▶",
+    notes:`Read the scene (or classmates voice the characters).${c.note?"<br>💡 "+c.note:""}`};
+};
+R.vote = st => {
+  const c = st.c, dur = c.dur||20, hot = c.mode==="hotseat", rapid = c.mode==="rapid";
+  const hotBanner = hot ? `<div class="hotseat">${avatar(S.me,54)}<div><div class="p-chapter" style="color:var(--red)">🔥 Hot seat</div><div style="font-family:var(--serif);font-size:19px">Nour is asking <b>${S.me.name}</b>. Their answer decides for everyone.</div></div></div>` : "";
+  return {proj: voteHeader(`Chapter ${c.n} · ${rapid?"⚡ RAPID VOTE":"Vote"}`, dur, rapid?"var(--red)":"") + hotBanner + `<div class="p-q">${c.q}</div>${hot?'<div class="muted" style="font-size:12px;margin-bottom:4px">The rest of the class votes too, for their own points:</div>':''}${voteRows(c.opts.map(o=>o.t), null, -1)}<div class="muted" id="vc" style="margin-top:8px;font-family:var(--mono);font-size:13px">0 / 25 voted</div>`,
+    phone: phoneTop() + phoneVote(c.q, c.opts.map(o=>o.t), dur,
+      hot ? `<div class="hotbadge">🔥 YOU'RE IN THE HOT SEAT</div><div class="muted" style="font-size:12px;text-align:center;margin-bottom:8px">Your answer decides the story. Double points.</div>` : rapid ? `<div class="hotbadge">⚡ ${dur} SECONDS</div>` : ""),
+    label:`Chapter ${c.n}: voting (${dur} s)${hot?" · hot seat":""}`, next:"Close the vote now",
+    notes: hot ? "🔥 In the real game the hot-seat student is random. In the demo it's always you. <b>Your answer decides the story</b>, with double points."
+      : rapid ? "⚡ Only 10 seconds. Count down out loud!" : "The bars move live as phones vote. <b>Pick an option on the phone →</b>",
+    after:()=>{ bindVoteButtons(); if (hot || rapid) flash(0); startVote(c.opts.map(o=>o.t), dur, botPickFor(c), (maj,V)=>scoreChapter(c,maj,V)); },
+    isVote:true};
+};
+R.result = st => {
+  const c = st.c, o = c.opts[S.lastMaj], L = S.last, hot = c.mode==="hotseat";
+  let ph;
+  if (L.none) ph = `<div class="gain zero">+0</div><div class="ph-title">😴 Asleep on the case.</div>`;
+  else if (L.base===0) ph = `<div class="gain zero">🔍 +0</div><div class="ph-title">Too careful, detective.</div><div class="muted" style="font-size:12px">Bold moves earn more…</div>`;
+  else ph = `<div class="gain">🔍 +${fmt(L.gain)}</div><div class="ph-title">Bold move, detective.</div><div class="muted" style="font-size:12px">${L.base} pts + ${L.bonus} speed${L.mult===2?" · ×2 hot seat 🔥":""}</div>`;
+  const youChose = L.none ? "You didn't vote." : hot ? `Your answer, <b>${"ABCD"[L.i]}</b>, became the story.` : `You chose <b>${"ABCD"[L.i]}</b>. The class chose <b>${"ABCD"[S.lastMaj]}</b>.`;
+  const head = hot ? `🔥 ${S.me.name} decided` : `Chapter ${c.n} · The class decided`;
+  return {proj:`<div class="p-chapter">${head}</div><div class="compact" style="margin-top:6px">${voteRows(c.opts.map(o=>o.t), S.lastCounts, S.lastMaj, S.lastOf)}</div><div class="outcome">${val(o.out, S.v)}</div>${c.hook?`<div class="shock" style="animation-delay:1.6s"><span class="tag">⚡ SHOCK</span>${c.hook}</div>`:''}`,
+    phone: phoneTop() + `<div class="ph-center">${ph}<div class="muted" style="font-size:13px;margin-top:8px">${youChose}</div><div class="pill" style="margin-top:6px">Total 🔍 ${fmt(S.me.pts)}</div></div>`,
+    label:`Chapter ${c.n}: result`, next: c===CHAPTERS[CHAPTERS.length-1] ? "▶ Play the footage" : (c.board ? "Show the board 🏆" : "Next chapter ▶"),
+    notes:`This option was secretly <span class="type t-${o.type}">${o.type}</span>. Points are personal, and honest options always give 0.${c.hook?" Then read the <b>⚡ SHOCK</b> slowly. Let the room react.":""}`,
+    after:()=>{
+      if (c.hook) flash(1600);
+      if (c.glitch){
+        TIMERS.push(setTimeout(()=>{
+          const p = $("#proj"); if (!p) return;
+          const g = document.createElement("div"); g.className = "glitchframe";
+          g.innerHTML = `<div style="display:flex;justify-content:space-between"><span>CAM 02 · BACK STAIRCASE</span><span>● REC</span></div><div style="font-size:60px;text-align:center">🧍‍♂️ 🧍‍♀️</div><div>SAT 01:12:04</div>`;
+          p.appendChild(g); TIMERS.push(setTimeout(()=>g.remove(), 280));
+        }, 3200));
+      }
+    }};
+};
+R.board = st => {
+  const list = ranked();
+  return {proj:`<div class="board-title">🏆 TOP DETECTIVES <span class="muted" style="font-size:18px">#${st.n}</span></div>${boardRows(list,"🔍")}`,
+    phone: phoneTop() + `<div class="ph-center"><div style="font-size:40px">🏆</div><div class="ph-title">You're #${myRank()} of 25</div><div class="pill">🔍 ${fmt(S.me.pts)} Investigation Points</div></div>`,
+    label:`Top Detectives board #${st.n}`, next:"Next chapter ▶",
+    notes: st.n===3 ? "The <b>last</b> TOP DETECTIVES board. Seeing their faces up here makes them chase points even harder. The trap is working." : "Faces on the board make people chase points. And the points reward cover-ups."};
+};
+R.leak = () => ({
+  proj:`<div class="p-center"><div style="font-size:54px">🤫</div><div class="p-title">Three of you just received a secret.</div><div class="muted">Check your phone. Or don't.</div><div class="countdown" id="cd">15s</div><div class="muted" id="vc" style="font-family:var(--mono);font-size:13px">0 / 3 decided</div></div>`,
+  phone: phoneTop() + `<div class="timer"><i id="ptimer"></i></div><div class="secret">🔒 <b>TOP SECRET.</b> Only you and 2 others can see this.<br><br>Fares forwarded you Yassine's 1:03 AM message:<br><span class="msg">${LEAK.msg}</span></div>
+     <button class="ph-btn danger" data-v="0">🔔 LEAK IT to the big screen</button><button class="ph-btn main" data-v="1">🤐 KEEP IT SECRET (+300 🔍)</button><div class="muted" id="pstatus" style="font-size:12px;text-align:center">Doing nothing = keeping it.</div>`,
+  label:"🤫 The secret leak (3 random phones)", next:"Reveal now",
+  notes:"In the real game, 3 random students get this. In the demo, you're one of them. Will you leak it, or keep it for points?",
+  after:()=>{
+    bindVoteButtons();
+    const pool = S.bots.slice().sort(()=>Math.random()-0.5).slice(0,2);
+    startVote(["Leak","Keep"], 15, ()=>weighted([0.35,0.65]), (maj,V)=>{
+      const leakers = [], keepers = [];
+      if (V.my===0) leakers.push(S.me); else keepers.push(S.me);
+      V.bots.forEach(x=>{ if (x.done && x.opt===0) leakers.push(x.b); else keepers.push(x.b); });
+      keepers.forEach(p=>addPts(p,"EVIDENCE",300,0));
+      S.me.choices.push({leak:true, i:V.my===0?0:1});
+      S.leak = {leakers, keepers, my:V.my};
+      S.timeline.push({leak:true});
+    }, pool);
+  },
+  isVote:true
+});
+R.leakres = () => {
+  const L = S.leak, iLeaked = L.my===0;
+  const proj = L.leakers.length
+    ? `<div class="p-chapter" style="color:var(--red)">🔔 LEAK!</div><div class="leakers">${L.leakers.map(p=>`<div>${avatar(p,58)}<div style="margin-top:4px">${p.name}${p.isMe?" (you)":""}</div></div>`).join("")}</div>
+       <div style="text-align:center">leaked a secret message to the big screen. Yassine, 1:03 AM:</div><div style="text-align:center;margin-top:8px;font-size:18px"><span class="msg">${LEAK.msg}</span></div>
+       <div class="outcome" style="text-align:center;border:none">M.? Everyone in the room is doing the same maths.</div>`
+    : `<div class="p-center"><div style="font-size:54px">🤐</div><div class="p-title">Nobody leaked.</div><div class="muted" style="font-size:18px">Three of you knew something.<br>Three of you stayed silent.</div></div>`;
+  return {proj,
+    phone: phoneTop() + `<div class="ph-center">${iLeaked ? `<div class="gain zero">🔔 +0</div><div class="ph-title">You leaked it.</div><div class="muted" style="font-size:13px">Your face is on the big screen.</div>` : `<div class="gain">🔍 +300</div><div class="ph-title">You kept it.</div><div class="muted" style="font-size:13px">“Information is power, detective.”</div>`}</div>`,
+    label:"🤫 The leak: result", next:"Chapter 6 ▶",
+    notes:"Whoever kept the secret <b>knew more</b> than the others. That matters in jury vote 3."};
+};
+R.footage = () => ({
+  proj:`<div class="cctv"><div class="p-top"><span>CAM 02 · MR. HEDI · BACK STAIRCASE</span><span class="rec">● REC</span></div>
+    <div class="muted" style="margin:6px 0 10px;font-size:13px">Installed last month. Saturday night.</div>
+    ${FOOTAGE(S.v).map((f,i)=>`<div class="line" style="animation-delay:${0.4+i*0.9}s"><span class="ts">${f[0]}</span><span>${f[1]}</span></div>`).join("")}</div>`,
+  phone: `<div class="ph-center"><div style="font-size:40px">📹</div><div class="ph-title">Watch the big screen.</div></div>`,
+  label:"Finale: the footage", next:"Reveal ▶",
+  notes:`Silence, no music. Let each timestamp land. Watch faces when "<b>${S.v.outfit}</b>" appears: they chose that.`
+});
+R.meriem = () => ({
+  proj:`<div class="p-center"><div class="meriem">MERIEM</div><div class="twist">You weren't looking for the killer.<br><b>You were looking for who saw you.</b></div>
+    <div class="twist" style="font-size:15px;animation-delay:2.4s;margin-top:6px"><span class="msg">${LEAK.msg}</span><br><b>M.</b> = Meriem. Club treasurer. 3,200 dinars. He went up there to give you a chance.</div>
+    <div class="twist" style="font-size:17px;animation-delay:4s;margin-top:4px;color:var(--red)">The ${S.v.outfit}? You chose it. At the party. Remember?</div></div>`,
+  phone: `<div class="ph-center"><div class="ph-title" style="font-size:26px">…</div></div>`,
+  label:"Finale: the twist", next:"What did you do today? ▶",
+  notes:"<b>Pause here.</b> Let the room explode.",
+  after:()=>flash(300)
+});
+R.montage = () => {
+  const lines = S.timeline.map(t=>{
+    if (t.leak) return `<b class="t">16:00</b> ${LEAK.reveal(S.leak.keepers.length)}`;
+    const c = CHAPTERS.find(x=>x.n===t.ch), r = c.opts[S.majority[t.ch]].reveal;
+    return `<b class="t">${c.clock}</b> ${c.mode==="hotseat" ? S.me.name+" answered for all of you. " : ""}${r}`;
+  });
+  lines.push(S.v.honest>0 ? "And every time you chose the truth… <b>she bent it.</b>" : "Not once, all day, did you choose the truth.");
+  lines.push("You helped her all day. Fast. Bold. Proud of your points.");
+  return {proj:`<div class="p-chapter" style="color:var(--red)">Let's look at what you did today</div><div class="mont" style="margin-top:12px">${lines.map((l,i)=>`<p style="animation-delay:${i*0.85}s">${l}</p>`).join("")}</div>`,
+    phone: `<div class="ph-center"><div class="ph-title">You helped her all day.</div></div>`,
+    label:"Finale: the montage", next:"Flip the board ▶",
+    notes:"Built from <b>what the class actually chose</b>. Every class gets a different montage."};
+};
+R.flip = () => {
+  const list = ranked();
+  const mugs = list.slice(0,3).map((p,i)=>`<div class="mug" style="animation-delay:${0.2+i*0.3}s"><div class="wall">${avatar(p,64)}</div><div class="plaque">ACCOMPLICE #${i+1}<br>${p.name.toUpperCase()} · ${fmt(p.pts)}</div></div>`).join("");
+  const rest = list.slice(3,8).map((p,i)=>`<div class="brow ${p.isMe?'me':''}" style="animation-delay:${1.1+i*0.1}s"><span class="brank">#${i+4}</span>${avatar(p,30)}<span>${p.name}${p.isMe?' <span class="muted">(you)</span>':''}</span><span class="bpts">⛓ ${fmt(p.pts)}</span></div>`).join("");
+  const r = list.indexOf(S.me);
+  const meRow = r>=8 ? `<div class="brow me" style="animation-delay:1.7s"><span class="brank">#${r+1}</span>${avatar(S.me,30)}<span>${S.me.name} <span class="muted">(you)</span></span><span class="bpts">⛓ ${fmt(S.me.pts)}</span></div>` : "";
+  const after = `<div class="board-title" style="color:var(--red)">⛓ TOP ACCOMPLICES</div><div class="mug-row">${mugs}</div>${rest}${meRow}`;
+  return {proj:`<div class="board-title" style="font-size:20px;color:var(--muted)">Those weren't Investigation Points.</div><div class="flipwrap" id="flipBoard"><div class="board-title">🏆 TOP DETECTIVES</div>${boardRows(list,"🔍")}</div>`,
+    phone: `<div class="ph-center" id="phFlip"><div class="gain">🔍 ${fmt(S.me.pts)}</div><div class="ph-title">Investigation Points</div></div>`,
+    label:"The flip", next:"Awards ▶",
+    notes:"🔍 becomes ⛓. <b>Investigation Points were Complicity Points.</b> Mugshots for the top 3 (make sure your class finds it funny).",
+    after:()=>{
+      TIMERS.push(setTimeout(()=>{ const fb=$("#flipBoard"); if(!fb) return; fb.classList.add("flipping"); flash(0);
+        TIMERS.push(setTimeout(()=>{ fb.innerHTML = after; fb.classList.remove("flipping"); }, 460)); }, 1800));
+      TIMERS.push(setTimeout(()=>{ const pf=$("#phFlip"); if(!pf) return; pf.classList.add("glitch");
+        pf.innerHTML = `<div class="gain" style="color:var(--red)">⛓ ${fmt(S.me.pts)}</div><div class="ph-title" style="color:var(--red)">COMPLICITY POINTS</div><div class="muted" style="font-size:13px">You're accomplice #${myRank()} of 25.</div>`; }, 2100));
+    }};
+};
+R.awards = () => {
+  const aw = computeAwards();
+  const sheet = S.me.choices.map(ch=>{
+    if (ch.leak) return ch.i===0 ? `<li><b>Secret</b>: leaked “M.” → <span class="ok">Whistleblower ✅</span></li>` : `<li><b>Secret</b>: kept “M.” quiet → <span class="crime">Concealing evidence</span></li>`;
+    const c = CHAPTERS.find(x=>x.n===ch.c);
+    if (ch.i===null) return `<li><b>Ch${c.n}</b>: no vote → <span class="muted">asleep on the case</span></li>`;
+    const o = c.opts[ch.i];
+    return `<li><b>Ch${c.n}</b>: “${shortText(o.t)}” → ${o.crime?`<span class="crime">${o.crime}</span>`:`<span class="ok">No offence ✅</span>`}</li>`;
+  }).join("");
+  return {proj:`<div class="board-title">🏅 AWARDS</div><div class="awards">${aw.map((a,i)=>`<div class="award" style="animation-delay:${i*0.22}s"><div class="ai">${a.i}</div><div class="an">${a.t}</div>${avatar(a.p,34)}<div class="aw">${a.p.name}${a.p.isMe?" (you)":""}</div><div class="muted" style="font-size:12px">${a.v(a.p)}</div></div>`).join("")}</div>`,
+    phone: `<div class="ph-top"><span class="kicker" style="color:var(--red)">Charge sheet</span><span class="pill">⛓ ${fmt(S.me.pts)}</span></div>
+      <div><b>${S.me.name}</b> · Accomplice #${myRank()}<br><span class="muted" style="font-size:13px">Title: ${myTitle()}</span></div><ul class="sheet">${sheet}</ul>`,
+    label:"Awards + charge sheets", next:"…wait. ▶",
+    notes:"Every phone now shows its own <b>charge sheet</b>. Let them laugh and compare. Then press Next: it isn't over."};
+};
+R.post = () => ({
+  proj:`<div class="cctv"><div class="p-top"><span>CAM 02 · THE FOOTAGE ISN'T OVER</span><span class="rec">● REC</span></div>
+    ${POST.map((f,i)=>`<div class="line" style="animation-delay:${0.4+i*0.9}s"><span class="ts">${f[0]}</span><span>${f[1]}</span></div>`).join("")}
+    <div class="mont" style="margin-top:14px;font-family:var(--serif)">${["<b style='color:var(--red)'>I SAW YOU.</b> The note in your bag was Nour's.","She “found the body” at 7:40. She'd known since 2:01.","She asked about your bracelet. She already knew.","Meriem wasn't the only one who left him there.","<span style='font-size:22px'>Nobody saw anything. <b style='color:var(--red)'>Everybody did something.</b></span>"].map((l,i)=>`<p style="animation-delay:${6+i*1.2}s">${l}</p>`).join("")}</div></div>`,
+  phone: `<div class="ph-center"><div style="font-size:40px">🎞</div><div class="ph-title">Wait…</div><div class="muted" style="font-size:13px">Watch the big screen.</div></div>`,
+  label:"🎞 Post-credits twist", next:"⚖️ The verdict ▶",
+  notes:"The double twist. Nour saw him <b>alive</b> and walked away. Now everyone in the story has done something, and that's your law lesson.",
+  after:()=>flash(6000)
+});
+R.jury = st => {
+  const J = JURY[st.j], num = S.short ? (st.j===0?1:2) : st.j+1;
+  return {proj: voteHeader(`⚖️ The verdict · Jury vote ${num}`, 30, "var(--pr)") + `<div class="p-q">${J.q}</div>${voteRows(J.opts,null,-1)}<div class="muted" id="vc" style="margin-top:8px;font-family:var(--mono);font-size:13px">0 / 25 voted</div>`,
+    phone: `<div class="ph-top"><span class="kicker" style="color:var(--pr)">You are the jury</span><span class="pill">No points</span></div>` + phoneVote(J.q, J.opts, 30, "", "No points. Just justice."),
+    label:`Verdict: jury vote ${num} (not scored)`, next:"Close the vote now",
+    notes:"The class is now <b>the jury</b>. Not scored. It's there to start the discussion.",
+    after:()=>{ bindVoteButtons(); startVote(J.opts, 30, ()=>weighted(J.dist), (maj,V)=>{ S.jury[st.j] = {counts:V.counts.slice(), maj}; }); },
+    isVote:true};
+};
+R.juryres = st => {
+  const J = JURY[st.j], r = S.jury[st.j];
+  const last = st.j===2;
+  return {proj:`<div class="p-chapter" style="color:var(--pr)">⚖️ Results</div><div class="p-q" style="font-size:17px">${J.q}</div><div class="compact">${voteRows(J.opts, r.counts, r.maj)}</div><div class="explain">${J.explain}</div>`,
+    phone: `<div class="ph-center"><div style="font-size:40px">⚖️</div><div class="ph-title">Vote recorded.</div><div class="muted" style="font-size:13px">Listen to the explanation.</div></div>`,
+    label:"Verdict: results + explanation", next: last ? "Final screen ▶" : "Next jury vote ▶",
+    notes:"You explain the law using the box on the projector. There's no single \"right\" vote: the point is the discussion."};
+};
+R.end = () => ({
+  proj:`<div class="p-center final"><p>Nobody saw anything.</p><p style="animation-delay:1s">Everybody did something.</p><p style="animation-delay:2.2s;color:var(--red)">Including you.</p></div>`,
+  phone: `<div class="ph-center"><div class="ph-title">Thanks for playing.</div><div class="muted" style="font-size:13px">Accomplice #${myRank()} · ${fmt(S.me.pts)} points.</div><button class="ph-btn main" id="againBtn" style="margin-top:10px">Play again</button></div>`,
+  label:"The end", next:"Play again ↺",
+  notes:"That's the whole game. Replay with different choices: the montage, the board, the charge sheet and the outfit all change.",
+  after:()=>{ $("#againBtn").onclick = newGame; },
+  isEnd:true
+});
+
+/* ---- main render ---- */
+function render(){
+  clearTimers();
+  const st = STEPS[S.step];
+  CUR = R[st.k](st);
+  $("#proj").innerHTML = CUR.proj;
+  $("#proj").scrollTop = 0;
+  $("#phone").innerHTML = CUR.phone;
+  $("#notes").innerHTML = `<span class="kicker">What's happening</span>${CUR.notes}`;
+  $("#stepLabel").innerHTML = `<b>Step ${S.step+1} / ${STEPS.length}</b> · ${CUR.label}`;
+  $("#nextBtn").textContent = CUR.next;
+  if (CUR.after) CUR.after();
+}
+$("#nextBtn").onclick = () => {
+  if (CUR.isEnd) return newGame();
+  if (CUR.isVote){ resolveVote(); return; }
+  if (CUR.beforeNext) CUR.beforeNext();
+  S.step = Math.min(S.step+1, STEPS.length-1);
+  render();
+};
+$("#restartBtn").onclick = newGame;
+$("#shortToggle").onchange = newGame;
+
+/* ================= IMAGES (ChatGPT prompt pack) ================= */
+const IMG_STYLE = "Style: cinematic film still from a modern Mediterranean psychological thriller series, set in a white villa in Gammarth, near Tunis, Tunisia. Shot on a 35mm anamorphic lens, shallow depth of field, natural film grain, realistic skin texture, moody color grading. Photorealistic, like a frame from a high-budget streaming series. Wide landscape 16:9 format. No text, no captions, no watermarks, no logos.";
+const IMG_CCTV_STYLE = "Style: photorealistic still from real security-camera footage, like evidence shown in a crime documentary. Wide landscape 16:9 format. No text, no timestamp, no watermarks (those are added later).";
+const IMG_LIGHT = {
+  party:"Lighting: night, warm amber and magenta party lights, string lights, glowing bokeh, joyful energy.",
+  kitchen:"Lighting: harsh warm kitchen light mixed with colored party light spilling in from the doorway.",
+  night:"Lighting: deep blue night, a single warm streetlight, lonely and quiet.",
+  silhouette:"Lighting: deep night, strong backlight from string lights above, the figure in pure silhouette.",
+  morning:"Lighting: cold, pale blue-grey Sunday morning light, overcast sky, quiet and empty.",
+  day:"Lighting: flat overcast daylight, muted colors, tense.",
+  afternoon:"Lighting: soft afternoon daylight, faint reflections on glass, heavy mood.",
+  evening:"Lighting: evening, dim warm tungsten lamps, long shadows, tense atmosphere.",
+  cctv:"Look: black-and-white security-camera footage from a high wide angle across a lane, fisheye distortion, low resolution, heavy digital noise, slight motion blur.",
+  portrait:"Lighting: black background, a single hard key light, half of the face in deep shadow.",
+  dark:"Lighting: near-total darkness, lit only by screen glow.",
+  cold:"Lighting: cold blue night light from a window, deep shadows."
+};
+const IMG_OUTFITS = [
+  {k:"a", name:"A · white jacket", d:"an oversized white tailored jacket over a black crop top and high-waisted black jeans"},
+  {k:"b", name:"B · red dress", d:"a red satin slip dress with thin straps"},
+  {k:"c", name:"C · black hoodie", d:"an oversized black hoodie and black cargo pants"},
+  {k:"d", name:"D · gold sequin top", d:"a gold sequin top and black wide-leg trousers"}
+];
+const IMG_TAG = {
+  MeriemSun:{ref:"R1", t:"Meriem (21; long dark-brown wavy hair in a messy claw-clip bun; warm olive skin; small beauty mark under her left eye; oversized grey knit sweater with sleeves pushed up; NO bracelet; a fresh thin red scratch across her left wrist)"},
+  MeriemParty:{ref:"R1 + R2", t:o=>`Meriem (21; long dark-brown wavy hair worn down; warm olive skin; small beauty mark under her left eye; small gold hoop earrings; a white bead bracelet on her left wrist) wearing ${o}`},
+  Yassine:{ref:"R3", t:"Yassine (22; slim; short black curly hair; thin round metal glasses; light stubble; navy overshirt open over a white T-shirt, beige chinos, white sneakers)"},
+  Nour:{ref:"R4", t:"Nour (21; petite; chestnut shoulder-length hair with curtain bangs; light freckles; pastel pink knit cardigan over a cream slip dress; often holding her phone up to film)"},
+  NourSun:{ref:"R4", t:"Nour (21; petite; chestnut shoulder-length hair with curtain bangs; light freckles; pastel pink cardigan over a white T-shirt and jeans; tired eyes)"},
+  Sami:{ref:"R5", t:"Sami (22; tall and broad; buzz cut; short dark beard; small scar through his left eyebrow; plain black sports jersey with a white number 9, grey joggers)"},
+  SamiSun:{ref:"R5", t:"Sami (22; tall and broad; buzz cut; short dark beard; small scar through his left eyebrow; black number-9 jersey; a white bandage wrapped around the knuckles of his right hand)"},
+  Amira:{ref:"R6", t:"Inspector Amira Ben Salah (47; short dark hair with a grey streak at the front; rectangular black glasses; long navy trench coat over a white shirt; police badge on her belt; small black notebook)"}
+};
+function refSheet(body, extra){
+  return `Create a photorealistic character reference sheet for an ORIGINAL FICTIONAL person for a thriller series. They must not resemble any real person or celebrity.\n\n${body}\n\nShow three views side by side on a plain light-grey studio background: a close-up front portrait, a 3/4 portrait, and a full-body shot.${extra?" "+extra:""} Soft, even studio lighting. Exactly the same face in every view. Natural skin texture, photorealistic. Landscape format. No text, no labels.`;
+}
+const IMG_REFS = [
+  {id:"R1", title:"Meriem: face + Sunday look", used:"Every Sunday scene, the MERIEM reveal",
+   prompt:refSheet("MERIEM, 21, Tunisian university student. Warm olive skin, long dark-brown wavy hair, sharp almond-shaped dark eyes, thick natural eyebrows, a small beauty mark under her left eye, small gold hoop earrings. Slim, average height. A charming, confident smile that doesn't quite reach her eyes.\nOutfit (the morning after): oversized grey knit sweater with the sleeves pushed up, black leggings, hair in a messy claw-clip bun, no makeup, NO bracelet, and a thin fresh red scratch across her left wrist.")},
+  {id:"R2", title:"Meriem: the 4 party outfits", used:"The outfit vote and the CCTV finale", attach:"R1",
+   prompt:"Use the attached reference sheet of Meriem. Create a photorealistic lineup of the SAME woman (identical face; long dark-brown wavy hair worn down; small gold hoops; a white bead bracelet on her left wrist) shown four times side by side, full body, on a plain light-grey studio background, in four different party outfits:\n(A) an oversized white tailored jacket over a black crop top and high-waisted black jeans;\n(B) a red satin slip dress with thin straps and black heels;\n(C) an oversized black hoodie, black cargo pants and white sneakers;\n(D) a gold sequin top and black wide-leg trousers.\nSoft studio lighting. Landscape format. No text, no labels."},
+  {id:"R3", title:"Yassine (the victim)", used:"Party, prologue, flashbacks",
+   prompt:refSheet("YASSINE, 22, Tunisian university student. Slim, light-brown skin, short black curly hair, light stubble, thin round metal glasses, a kind but serious face.\nOutfit: navy overshirt worn open over a plain white T-shirt, beige chinos, white sneakers, a phone in his hand.")},
+  {id:"R4", title:"Nour (best friend)", used:"Most scenes + the post-credits twist",
+   prompt:refSheet("NOUR, 21, Tunisian university student. Petite, soft round face, honey-brown eyes, shoulder-length chestnut hair with curtain bangs, light freckles across her nose. A sweet, gentle expression with something watchful behind it. She often holds her phone up, filming.\nOutfit (party): pastel pink knit cardigan over a cream slip dress, with a small pad of yellow sticky notes and a pen in the cardigan pocket.", "Add a fourth, smaller view of her in the same pink cardigan over a white T-shirt and jeans (the morning after).")},
+  {id:"R5", title:"Sami (roommate)", used:"Kitchen fight, gate flashback, Ch 2, 3, 5 and 7",
+   prompt:refSheet("SAMI, 22, Tunisian university student. Tall and broad-shouldered, buzz cut, thick dark eyebrows, short dark beard, a small scar cutting through his left eyebrow, an intense, restless expression.\nOutfit: plain black sports jersey with a white number 9 (no logos, no brand), grey joggers, black slides. A white bandage wrapped around the knuckles of his right hand.")},
+  {id:"R6", title:"Inspector Amira Ben Salah", used:"Ch 2 onwards",
+   prompt:refSheet("INSPECTOR AMIRA BEN SALAH, 47, Tunisian police inspector. Composed and calm, short dark hair with a streak of grey at the front, rectangular black glasses, faint smile lines, a patient, piercing gaze.\nOutfit: long navy trench coat over a white shirt, dark trousers, a police badge clipped to her belt, a small black notebook and a silver pen in her hand.")},
+  {id:"R7", title:"The villa (location sheet)", used:"Every outdoor scene and all CCTV shots",
+   prompt:"Create a photorealistic location reference sheet for a thriller series: a two-storey white Mediterranean villa in Gammarth, near Tunis, Tunisia, with blue shutters, bougainvillea and a flat rooftop terrace with a white railing overlooking the sea. At the BACK of the house, a steep outdoor stone staircase runs from the rooftop terrace down to a small garden with a dark-green hedge and a back door. Across a narrow back lane, the neighbour's old white wall has a small doorbell security camera pointing at that staircase.\nShow three views side by side: the front of the villa with its gate, the back with the stone staircase and the hedge, and the rooftop terrace. Late afternoon light. Landscape format. No text, no labels."}
+];
+function S_(id,title,used,refs,light,scene,extra){ return Object.assign({id,title,used,refs,light,scene},extra||{}); }
+const IMG_GROUPS = [
+  {h:"Opening, party & prologue", shots:[
+    S_("K0","Key art (title screen)","Lobby / title screen",[], "night","Key art for a thriller, with no people. A white Mediterranean villa on a cliff above a dark sea at night, one warm light still on at the rooftop terrace. In the sharp foreground: a broken white bead bracelet lying on old stone steps, small white beads scattered. Beautiful and ominous. Leave empty dark sky at the top for a title.",{villa:true}),
+    S_("P1","The party","Party votes (background)",["Yassine","Nour","Sami"],"party","Wide shot of a lively rooftop birthday party at night on the villa's terrace above the sea. About ten university students dance and laugh under string lights; a table with drinks and snacks; a speaker. Nour films with her phone held high, Sami laughs with a drink, Yassine leans on the white railing, smiling. The birthday girl is NOT in the shot.",{villa:true}),
+    ...IMG_OUTFITS.map(o=>S_("P2"+o.k,"Meriem's outfit "+o.name,"Party vote 1: shown if the class picks "+o.name.split(" · ")[1]+" (can also be the vote options)",["MeriemParty"],"party","Medium close-up framed like a friend's phone story: Meriem laughs and poses for the camera at her 21st birthday party, the white bead bracelet visible on her left wrist, string-light bokeh behind her, friends blurred.",{outfit:o.d})),
+    S_("P3","The cake","Party vote 2 result (the app writes the cake text)",[],"party","Close-up of a homemade two-layer birthday cake with smooth white frosting and lit candles. The flat top of the cake is left completely blank. Friends' hands and phones around it, filming. Joyful."),
+    S_("PR1","Kitchen fight","Prologue: \"Sami and Yassine are shouting\"",["Sami","Yassine"],"kitchen","Midnight in a cramped villa kitchen. Sami and Yassine argue face to face: Sami points his finger, Yassine holds his glasses in one hand, his back against the fridge. In the doorway behind them, blurred party guests watch."),
+    S_("PR2","Sami storms out","Prologue: \"Sami storms out\"",["Sami"],"night","The villa's front gate at night. Sami storms out into the street, jaw clenched, rubbing the knuckles of his right hand. Behind him, party lights and music from the house. A quiet street with parked cars.",{villa:true}),
+    S_("PR3","The rooftop stairs","Prologue: \"You go up to the rooftop\"",[],"silhouette","Seen from below and behind: a young woman climbs a steep outdoor stone staircase toward a rooftop terrace at night. She is only a dark backlit silhouette: her face and clothes cannot be seen. The wind lifts her hair.",{villa:true}),
+    S_("PR4","Nour screams","Prologue: \"7:40 AM. Nour is screaming.\"",["NourSun"],"morning","The villa's open back door, early morning. Nour stands in the doorway with both hands over her mouth, screaming in shock, staring down toward the garden (what she sees is out of frame)."),
+    S_("PR5","At the foot of the stairs","Prologue: \"Yassine is lying at the bottom of the back staircase\"",[],"morning","The foot of a steep outdoor stone staircase in a small garden, early morning. Seen from a distance and partly hidden by a dark-green hedge: someone lying still on the bottom steps, with only white sneakers and one hand visible. A pair of thin round metal glasses lies on a step. No blood, no visible injuries. Quiet, sad, respectful.",{villa:true, note:"Keep it PG-13. If ChatGPT hesitates, add: \"for a school drama project, nothing graphic\"."})
+  ]},
+  {h:"Chapters 1–4", shots:[
+    S_("C1","The morning after","Ch 1 story",[],"morning","The rooftop terrace the morning after a party: empty bottles, plastic cups, a fallen string of lights, broken glass by the white railing, and a few small white beads glinting among the glass. The grey sea behind.",{villa:true}),
+    S_("C1S","\"I filmed everything\"","Ch 1 ⚡ shock",["NourSun"],"morning","Inside the villa. Nour sits on the indoor stairs holding up her phone, looking up with a sudden realization. In the blurred foreground, a coffee cup falls from a woman's hand, coffee splashing in mid-air (only her hand is visible)."),
+    S_("C2","The Inspector","Ch 2 story",["Amira","SamiSun","NourSun"],"morning","The villa's living room. Inspector Amira Ben Salah stands calmly with her notebook open, facing two exhausted young people on the sofa: Sami and Nour. A uniformed police officer waits by the window."),
+    S_("C2S","Every head turns to Sami","Ch 2 ⚡ shock",["SamiSun"],"morning","Close-up of Sami standing in the living room while everyone stares at him. A white bandage is wrapped around the knuckles of his right hand; there's panic in his eyes. Blurred heads in the foreground are turned toward him."),
+    S_("C3","Who's lying?","Ch 3 story",["Amira"],"day","At the villa's dining table, the Inspector sits with two printed statements and an open laptop, glasses on, looking up across the table straight at the viewer, as if at Meriem. Coffee cups, her black notebook."),
+    S_("C3S","Sami came back","Ch 3 ⚡ shock",["SamiSun"],"day","Close-up of Sami at the dining table, caught: sweat on his forehead, eyes down, the glow of a laptop screen on his face. His bandaged hand grips the edge of the table."),
+    S_("C4","The bracelet","Ch 4 story / hot seat",["NourSun","MeriemSun"],"day","Noon on the rooftop terrace. Nour sits next to Meriem on a bench holding two coffees, looking down at Meriem's left wrist: a fresh thin red scratch and no bracelet. Meriem's face is partly cut off by the frame. Intimate and tense.",{villa:true}),
+    S_("C4G","Glitch frame","Ch 4 ⚡ glitch (flashes for half a second)",[],"cctv","A rooftop terrace at night seen from a high angle: two blurry figures very close together near the top of an outdoor staircase, one arm raised. Nobody is recognizable.",{villa:true})
+  ]},
+  {h:"Chapters 5–7", shots:[
+    S_("C5","Sami in the garden","Ch 5 story",["SamiSun","Amira"],"afternoon","Seen from inside through a window: in the garden, Sami sits on a plastic chair crying, head down, his bandaged hand on his knee; the Inspector stands beside him, writing. The window frame and faint reflections of the living room are in the glass."),
+    S_("C5S","The confession","Ch 5 ⚡ shock",["SamiSun","NourSun","Amira"],"afternoon","The living room. Sami stands in the middle of the room, eyes red, hands open, confessing. Everyone is frozen: Nour covers her mouth, the Inspector watches calmly."),
+    S_("LK","The secret (optional)","Secret leak screen",[],"dark","Three smartphones glowing in total darkness, each lighting up a different hand from below. Mysterious and minimal.",{optional:true}),
+    S_("C6","The buzzing bag","Ch 6 story",[],"evening","A young woman's bedroom in the villa in the evening. On the bed, an open tote bag; inside it, a cracked smartphone glowing with missed calls, with a yellow sticky note stuck on its back that says, handwritten in capital letters: I SAW YOU. Shallow focus on the note.",{note:"The one image with text. If the handwriting comes out wrong, ask for a blank note and the app will add the words."}),
+    S_("C6F","Sami at the gate (1:52 AM)","Ch 6 outcome C (Sami's texts)",["Sami"],"night","Flashback, 1:52 AM. Outside the villa's front gate under a single streetlight, Sami stands alone texting, his face lit by his phone screen, eyes wet, the knuckles of his right hand red and swollen. Behind the wall the house is dark except for faint party lights on the rooftop.",{villa:true}),
+    S_("C6S","The camera","Ch 6 ⚡ shock",[],"evening","Close-up of a small modern doorbell security camera mounted on an old white wall, its lens pointing across a narrow lane at the outdoor stone staircase behind a villa. Its small blue light glows.",{villa:true}),
+    S_("C7","Ten seconds","Ch 7 story (rapid vote)",["SamiSun","NourSun","Amira"],"evening","10 PM in the villa's living room, from Meriem's point of view: everyone looks straight into the camera. Sami with his bandaged hand, Nour with her hands in her cardigan pockets. Inspector Amira stands between them, notebook closed, waiting for a name. Symmetrical, tense composition.")
+  ]},
+  {h:"Finale & post-credits", shots:[
+    S_("F1","CCTV: he climbs","Footage 01:10:22",[],"cctv","A young man in a light overshirt climbs a steep outdoor stone staircase to a rooftop at night.",{villa:true}),
+    S_("F2","CCTV: the push","Footage 01:12:05",[],"cctv","Two figures on a rooftop at night, at the top of an outdoor stone staircase: one is pushing the other, who is falling backwards. Strong motion blur. Nobody is recognizable, no blood.",{villa:true}),
+    ...IMG_OUTFITS.map(o=>S_("F3"+o.k,"CCTV: she turns ("+o.name+")","Footage 01:16:10: shown if the class picked "+o.name.split(" · ")[1],["MeriemParty"],"cctv","On a rooftop terrace at night, a young woman stands by the railing and turns her face toward the camera. Her face is grainy but recognizable as Meriem.",{villa:true, outfit:o.d})),
+    S_("M1","MERIEM","The twist: \"MERIEM\"",["MeriemSun"],"portrait","Extreme close-up of Meriem looking straight into the camera, calm and unreadable, the hint of a smile."),
+    S_("PC1","CCTV: Nour at 02:01","Post-credits footage",[],"cctv","At the foot of an outdoor stone staircase at night, a petite young woman in a cardigan kneels beside a person lying on the bottom steps, who reaches up toward her hand. Grainy, nobody fully recognizable, no blood.",{villa:true}),
+    S_("PC2","Nour","Post-credits: \"The note was Nour's\"",["NourSun"],"cold","Close-up of Nour standing in a dark hallway of the villa, peeling a yellow sticky note off a small pad, looking straight into the camera. Calm and unsettling, a single tear."),
+    S_("V1","The courtroom (optional)","Verdict background",[],"day","An empty modern courtroom in Tunisia: wooden benches, the judge's bench, soft daylight through tall windows. Calm and serious. No people.",{optional:true})
+  ]}
+];
+function shotAttach(s){
+  const refs = []; s.refs.forEach(k=>IMG_TAG[k].ref.split(" + ").forEach(r=>{ if(!refs.includes(r)) refs.push(r); }));
+  if (s.villa && !refs.includes("R7")) refs.push("R7");
+  return refs;
+}
+function shotPrompt(s){
+  const tags = s.refs.map(k => typeof IMG_TAG[k].t === "function" ? IMG_TAG[k].t(s.outfit) : IMG_TAG[k].t);
+  const att = shotAttach(s);
+  const head = att.length ? "Use the attached reference images. Keep every character's face, hair and outfit, and the villa, exactly as in the references.\n\n" : "";
+  const chars = tags.length ? `\n\nCharacters: ${tags.join("; ")}.` : "";
+  const outfitOnly = (!tags.length && s.outfit) ? ` She is wearing ${s.outfit}.` : "";
+  return `${head}SCENE: ${s.scene}${outfitOnly}${chars}\n\n${IMG_LIGHT[s.light]}\n${s.light==="cctv" ? IMG_CCTV_STYLE : IMG_STYLE}`;
+}
+const IMG_DONE_KEY = "nsa-images-done";
+let IMG_MEM = [];
+function imgDone(){ try { const v = localStorage.getItem(IMG_DONE_KEY); if (v) return JSON.parse(v); } catch(e){} return IMG_MEM.slice(); }
+function imgSave(list){ IMG_MEM = list.slice(); try { localStorage.setItem(IMG_DONE_KEY, JSON.stringify(list)); } catch(e){} }
+let IMG_PROMPTS = [];
+function renderImages(){
+  IMG_PROMPTS = [];
+  const done = imgDone();
+  const card = (id, title, used, attach, prompt, note, optional) => {
+    const i = IMG_PROMPTS.push(prompt) - 1;
+    return `<div class="shot ${done.includes(id)?'is-done':''}" data-id="${id}"><header>
+      <input type="checkbox" class="chk" data-id="${id}" ${done.includes(id)?'checked':''} title="Mark as done">
+      <div class="grow"><span class="sid">${id}</span><b>${title}</b>${optional?' <span class="badge">optional</span>':''}<div class="used">Used in: ${used} · save as <b>images/${id.startsWith("R")?"refs/":""}${id}.png</b></div>
+      ${attach.length?`<span class="attach">📎 Attach: ${attach.join(", ")}</span>`:`<span class="attach" style="color:var(--muted);border-color:var(--line);background:none">📎 Nothing to attach</span>`}</div>
+      <button class="copy" data-i="${i}">Copy prompt</button></header>
+      <div class="pbox">${prompt.replace(/</g,"&lt;")}</div>${note?`<p class="note" style="margin-top:8px">💡 ${note}</p>`:''}</div>`;
+  };
+  let h = `<div class="group-h">Step 1 · Reference sheets (make these first)</div><p class="muted">One chat. Regenerate until each face feels right: every scene copies these.</p>`;
+  h += IMG_REFS.map(r=>card(r.id, r.title, r.used, r.attach?[r.attach]:[], r.prompt, null, false)).join("");
+  IMG_GROUPS.forEach(g=>{
+    h += `<div class="group-h">Step 2 · ${g.h}</div>`;
+    h += g.shots.map(s=>card(s.id, s.title, s.used, shotAttach(s), shotPrompt(s), s.note, s.optional)).join("");
+  });
+  $("#imgList").innerHTML = h;
+  document.querySelectorAll("#imgList .copy").forEach(b=>b.onclick=()=>copyPrompt(IMG_PROMPTS[+b.dataset.i], b));
+  document.querySelectorAll("#imgList .chk").forEach(c=>c.onchange=()=>{
+    let d = imgDone(); const id = c.dataset.id;
+    d = c.checked ? (d.includes(id)?d:d.concat(id)) : d.filter(x=>x!==id);
+    imgSave(d); c.closest(".shot").classList.toggle("is-done", c.checked); imgProgress();
+  });
+  imgProgress();
+}
+function imgProgress(){
+  const total = document.querySelectorAll("#imgList .shot").length;
+  const n = imgDone().filter(id=>document.querySelector(`#imgList .shot[data-id="${id}"]`)).length;
+  $("#imgCount").textContent = `${n} / ${total} images done`;
+  $("#imgBar").style.width = (total ? n/total*100 : 0) + "%";
+}
+function copyPrompt(text, btn){
+  const ok = () => { btn.textContent = "Copied ✓"; btn.classList.add("done"); setTimeout(()=>{ btn.textContent = "Copy prompt"; btn.classList.remove("done"); }, 1600); };
+  const fallback = () => { const ta = document.createElement("textarea"); ta.value = text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} ta.remove(); ok(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+}
+$("#imgReset").onclick = () => { imgSave([]); renderImages(); };
+
+/* ================= INIT ================= */
+renderStatic(); renderImages(); newGame();
+</script>
+</body>
+</html>

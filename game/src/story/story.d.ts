@@ -1,0 +1,16 @@
+export const AWARD_BY_TYPE: Record<string, string>;
+export const BOT_NAMES: string[];
+export const COLORS: string[];
+export const OUTFITS: string[];
+export function br(...a: any[]): any;
+export function val(x: any, v: any): any;
+export function outfit(v: any): string;
+export function suspectLine(v: any): string;
+export const WARM: any[];
+export const PROLOGUE: string[];
+export const CHAPTERS: any[];
+export const LEAK: any;
+export const FOOTAGE: (v: any) => [string, string][];
+export const POST: [string, string][];
+export const JURY: any[];
+export const SHOCKS: any[];

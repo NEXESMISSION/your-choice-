@@ -1,0 +1,18 @@
+# dependencies and build output
+node_modules/
+dist/
+.vercel/
+
+# secrets: never commit these
+.env
+.env.*
+!.env.example
+.secrets.env
+
+# local tooling and old backups
+.claude/
+_backup_v2/
+
+# raw PNG sources from ChatGPT (the game uses the 1920x1080 JPEGs in game/public/images)
+images/**/*.png
+images/test/
