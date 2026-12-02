@@ -6,7 +6,7 @@
 //   tap     — tap the clue on the image (spot = target rectangle, 0..1 coordinates)
 //   leak, jury, last, footage, reveal, sherlock, montage, board, detboard, flip, awards, post, end — special steps
 // Beat fields: html, who (voice for quoted dialogue), img, sfx, music, card, shock, cctv, ts, big, glitch, cake, hold.
-import { CHAPTERS, WARM, JURY, OUTFITS, suspectLine, br } from "./story.js";
+import { CHAPTERS, WARM, JURY, OUTFITS, suspectLine, suspectImg, br } from "./story.js";
 import * as B from "./beats.js";
 
 const ch = (n) => CHAPTERS.find((c) => c.n === n);
@@ -77,7 +77,7 @@ export const SCRIPT = [
     { html: "The medical examiner whispers something to her.", img: "N_EXAMINER" },
     { html: "<b>INSPECTOR:</b> “He fell down the back stairs. But he didn't die right away.”", img: "N_STAIRS" },
     { html: "<b>INSPECTOR:</b> “He was alive until two, maybe four. An ambulance could have saved him.”", img: "N_AMBULANCE" },
-    { html: (v) => br(v, v.rooftop, "<b>INSPECTOR:</b> “And someone cleaned the rooftop this morning. Interesting.”", "<b>INSPECTOR:</b> “We found broken glass up there. And these.” A small bag of <b>white beads</b>.", "the class cleaned the rooftop"), img: "N_INSPECTORROOF" },
+    { html: (v) => br(v, v.rooftop, "<b>INSPECTOR:</b> “And someone cleaned the rooftop this morning. Interesting.”", "<b>INSPECTOR:</b> “We found broken glass up there. And these.” A small bag of <b>white beads</b>.", "the class cleaned the rooftop"), img: (v) => (v.rooftop ? "N_ROOFCLEAN" : "N_INSPECTORROOF") },
     { html: "<b>INSPECTOR:</b> “Your house, Meriem. Who saw Yassine last?”", img: "N_INSPECTORCLOSE" },
   ] },
   { id: "c2", k: "choice", n: 2, music: "vote", label: "Ch 2 · vote" },
@@ -160,7 +160,7 @@ export const SCRIPT = [
     { html: "10 PM. Everyone in the living room.", img: "C7" },
     { html: "<b>INSPECTOR:</b> “I'm making an arrest tonight.”", img: "N_ARREST" },
     { html: "<b>INSPECTOR:</b> “Meriem, you've helped me all day. Give me one name.”", img: "N_INSPECTORCLOSE" },
-    { html: (v) => suspectLine(v), who: "sami", img: "C7" },
+    { html: (v) => suspectLine(v), who: "sami", img: (v) => suspectImg(v) },
   ] },
   { id: "c7", k: "choice", n: 7, music: "rapid", label: "Ch 7 · final vote" },
 

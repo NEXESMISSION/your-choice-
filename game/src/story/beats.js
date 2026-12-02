@@ -81,7 +81,7 @@ export function leakResultBeats(anyLeak) {
     : [{ html: "Nobody leaked.", img: "LK" }, { html: "Three of you knew something. Three of you stayed silent.", img: "LK" }];
 }
 
-const FOOT_IMG = ["F1", "F1", "F1", "F2@", "F2@", "F2@", "F2@", "F3", "F3"];
+const FOOT_IMG = ["F1", "F1G@", "F1G@", "F2@", "F2@", "F2@", "F2@", "F3", "F3"]; // F1G: the girl following him, in the outfit the class chose
 export function footageBeats(v) {
   const k = outfitKey(v);
   return [

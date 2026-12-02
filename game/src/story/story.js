@@ -18,6 +18,13 @@ function suspectLine(v){
   if (v.sami === m) return v.planted ? "Sami's backpack is on the table. Open. The phone is inside." : "Sami stares at the floor. “I never went in,” he keeps whispering.";
   return "Nour sits very still, her hands deep in her cardigan pockets. She hasn't looked at you once.";
 }
+/** The picture for suspectLine(v): same rule, so the picture always matches the words. */
+function suspectImg(v){
+  const m = Math.max(v.sami, v.nour);
+  if (m === 0) return "N_NOBODY";
+  if (v.sami === m) return v.planted ? "N_BACKPACKTABLE" : "N_SAMIFLOOR";
+  return "N_NOURSTATEMENT";
+}
 
 const WARM = [
  {q:"It's your 21st birthday. What are you wearing?",
@@ -256,4 +263,4 @@ const SHOCKS = [
 ];
 
 
-export { AWARD_BY_TYPE, BOT_NAMES, COLORS, OUTFITS, br, val, outfit, suspectLine, WARM, PROLOGUE, CHAPTERS, LEAK, FOOTAGE, POST, JURY, SHOCKS };
+export { AWARD_BY_TYPE, BOT_NAMES, COLORS, OUTFITS, br, val, outfit, suspectLine, suspectImg, WARM, PROLOGUE, CHAPTERS, LEAK, FOOTAGE, POST, JURY, SHOCKS };

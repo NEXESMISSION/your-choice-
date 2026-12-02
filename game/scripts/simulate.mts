@@ -156,3 +156,27 @@ console.log(errs.length ? "ERRORS:\n" + errs.join("\n") : "✅ no errors");
   Date.now = realNow;
   console.log(cErr.length ? "VOTE CHANGE ERRORS:\n" + cErr.join("\n") : "✅ players can change their vote");
 }
+
+// ---------- pictures follow the class's choices; every picture the game asks for exists ----------
+{
+  const pErr: string[] = []; const fs = await import("node:fs");
+  const have: Record<string, string> = JSON.parse(fs.readFileSync(new URL("../public/images/manifest.json", import.meta.url), "utf8"));
+  const { suspectImg } = await import("../src/story/story.js");
+  const missing = new Set<string>();
+  for (let run = 0; run < 80; run++) {
+    const g = new Engine("PIC" + run); g.addBots(9); Date.now = () => fake;
+    for (let i = 0; i < 5000 && g.step < g.steps.length - 1; i++) {
+      const st = g.cur();
+      if (st.k === "ask" && g.vote?.open) { const pick = Math.floor(Math.random() * Math.max(1, g.vote.opts.length)); for (const p of Object.values(g.vote.botPlan)) (p as any).opt = pick; fake += 40000; g.tick(); continue; }
+      const s: any = g.screenVM();
+      if (s.data?.img && !have[s.data.img]) missing.add(s.data.img);
+      for (const b of s.beats || []) if (b.img && !have[b.img]) missing.add(b.img);
+      if (st.id === "ch2" && g.slide === 0) { const b = s.beats.find((x: any) => /rooftop|broken glass/.test(x.html)); if (b && b.img !== (g.v.rooftop ? "N_ROOFCLEAN" : "N_INSPECTORROOF")) pErr.push("ch2 rooftop picture doesn't follow the cleaning choice"); }
+      if (st.id === "ch7" && g.slide === 0) { const b = s.beats[s.beats.length - 1]; if (b.img !== suspectImg(g.v)) pErr.push("ch7 suspect picture doesn't follow the text"); }
+      g.next();
+    }
+  }
+  Date.now = realNow;
+  if (missing.size) pErr.push("pictures not made yet: " + [...missing].join(", "));
+  console.log(pErr.length ? "PICTURE ERRORS:\n" + [...new Set(pErr)].join("\n") : "✅ every picture exists and follows the choices");
+}

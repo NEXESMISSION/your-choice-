@@ -38,7 +38,8 @@ const weighted = (ws: number[]) => { const tot = ws.reduce((a, b) => a + b, 0); 
 const shortText = (t: string) => { const s = t.replace(/<[^>]+>/g, "").replace(/[“”]/g, ""); return s.length > 38 ? s.slice(0, 36).trim() + "…" : s; };
 const inSpot = (x: number, y: number, s: any) => x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1;
 const speedBonus = (t: number, dur: number) => Math.round((100 * Math.max(0, dur - t)) / dur);
-const resolveBeats = (beats: any[], v: any) => (beats || []).map((b) => ({ ...b, html: typeof b.html === "function" ? b.html(v) : b.html }));
+// Lines (and their pictures) can depend on what the class chose: functions of the story state v.
+const resolveBeats = (beats: any[], v: any) => (beats || []).map((b) => ({ ...b, html: typeof b.html === "function" ? b.html(v) : b.html, ...(typeof b.img === "function" ? { img: b.img(v) } : {}) }));
 const TEAM_NAME: Record<Team, string> = { red: "🔴 Team Red", blue: "🔵 Team Blue" };
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 

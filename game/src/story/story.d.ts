@@ -6,6 +6,7 @@ export function br(...a: any[]): any;
 export function val(x: any, v: any): any;
 export function outfit(v: any): string;
 export function suspectLine(v: any): string;
+export function suspectImg(v: any): string;
 export const WARM: any[];
 export const PROLOGUE: string[];
 export const CHAPTERS: any[];
